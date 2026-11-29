@@ -193,7 +193,8 @@ int main() {
     CHECK(canUse(B::WARRIORS_GUILD));
 
     for (auto bank : {B::ALDARIN_SOUTH, B::ALDARIN_CENTRAL, B::NEMUS_RETREAT,
-                      B::AUBURNVALE_WEST_SIDE, B::AUBURNVALE_EAST_SIDE, B::TAL_TEKLAN}) {
+                      B::AUBURNVALE_WEST_SIDE, B::AUBURNVALE_EAST_SIDE, B::TAL_TEKLAN,
+                      B::VARLAMORE_HUNTERS_GUILD_BANK}) {
         reset();
         quests[3450] = 2;
         varbits[VarbitID::VMQ2_FIRST_TRAVEL] = 2;
@@ -209,16 +210,6 @@ int main() {
         quests[3450] = 0;
         CHECK(!canUse(bank));
     }
-    reset();
-    quests[3450] = 2;
-    varbits[VarbitID::VMQ2_FIRST_TRAVEL] = 3;
-    skills[static_cast<int32_t>(Skill::HUNTER)] = 45;
-    CHECK(!canUse(B::VARLAMORE_HUNTERS_GUILD_BANK));
-    skills[static_cast<int32_t>(Skill::HUNTER)] = 46;
-    CHECK(canUse(B::VARLAMORE_HUNTERS_GUILD_BANK));
-    varbits[VarbitID::VMQ2_FIRST_TRAVEL] = 2;
-    CHECK(!canUse(B::VARLAMORE_HUNTERS_GUILD_BANK)); // Like Aldarin, the guild needs Varlamore's travel unlocked.
-
     for (auto bank : {B::ARCEUUS, B::GREAT_KOUREND_CASTLE, B::HOSIDIUS, B::LANDS_END,
                       B::LOVAKENGJ, B::MOUNT_QUIDAMORTEM, B::VINERY_BANK, B::WINTERTODT, B::ZEAH_SAND_BANK}) {
         reset();

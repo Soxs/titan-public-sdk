@@ -288,12 +288,9 @@ inline bool canUse(RunescapeBank bank) {
     case RunescapeBank::AUBURNVALE_WEST_SIDE:
     case RunescapeBank::AUBURNVALE_EAST_SIDE:
     case RunescapeBank::TAL_TEKLAN:
-        return detail::questFinished(Q::QUEST_CHILDRENOFTHESUN) && detail::membersWorld()
-            && state::vars().varbit(V::VMQ2_FIRST_TRAVEL) >= 3;
-    // The bank stands inside the Hunter Guild, which needs 46 Hunter to enter.
     case RunescapeBank::VARLAMORE_HUNTERS_GUILD_BANK:
         return detail::questFinished(Q::QUEST_CHILDRENOFTHESUN) && detail::membersWorld()
-            && state::vars().varbit(V::VMQ2_FIRST_TRAVEL) >= 3 && state::skills().real(Skill::HUNTER) >= 46;
+            && state::vars().varbit(V::VMQ2_FIRST_TRAVEL) >= 3;
     case RunescapeBank::ARCEUUS:
     case RunescapeBank::GREAT_KOUREND_CASTLE:
     case RunescapeBank::HOSIDIUS:
