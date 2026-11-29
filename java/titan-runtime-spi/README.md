@@ -690,8 +690,12 @@ actual host queues. There is no synthetic tick-end phase.
 `titan.render.capabilities.v1` is an owner-scoped native query returning
 `{schemaVersion:1,layers:[...],widgetHooks:false}`. Its layer IDs describe only
 actual native render callbacks; phase zero appears only with the layered renderer,
-phase one requires the installed and ready foreground hook, and phase two is the
-final overlay callback.
+phase one requires the installed foreground hook at the final-draw callsite, and
+phase two is the final overlay callback. Until the renderer has drawn its first
+frame, phase one is listed on the strength of that hook alone: a plugin enabled
+as the client starts, or in a tab which is not shown, registers its overlays
+before any frame. From the first frame on, the hook must also be ready, which it
+stops being when it cannot capture the game's foreground.
 `titan.render.viewport.v1` must be invoked during native rendering and returns
 `{x,y,width,height,generation}` in physical Canvas pixels, or null when fresh scene
 geometry and its Canvas transform are unavailable. These read-only render queries
@@ -1005,6 +1009,25 @@ receiver when consuming the request and checks plugin activation through
 dispatch. Menu label, submenu, visible-child and selected-target matching
 follow the SDK's named widget action rules.
 
+`titan.objects.interactAvailable.v1` takes `{}` and returns a boolean for an enabled plugin owner of a game whose
+scene objects are captured. `titan.objects.interact.v1` requires the native game thread and one object as
+`titan.scene.objects.v1` told of it, in the scene it was told in:
+`{"action":"Open","worldViewId":0,"sceneIncarnation":"10","id":1535,"object":["tag","identity",plane,layer,x,y,sizeX,sizeY]}`.
+The row is the one outlines and models are asked with. The host checks that the world has that scene and that the
+object's place still holds it, takes the SDK's record of it from its tile and hands it to the SDK's own object
+action, which finds the option by its name. A true return acknowledges SDK admission. Another scene, a removed
+object, a missing option and an SDK refusal return false. It is what `TileObject.interact` of the Titan SDK does.
+
+`titan.menu.actionAvailable.v1` takes `{}` and returns a boolean for an enabled plugin owner.
+`titan.menu.action.v1` requires the native game thread and exactly
+`{"opcode":57,"identifier":2,"param0":-1,"param1":9764864,"itemId":4151,"option":"Wield","target":"Abyssal whip","click":false}`:
+an opcode from 0 to 65535, four signed 32-bit integers, two texts of at most 255 UTF-8 bytes without a NUL, and a
+boolean. The request is at most 4096 bytes. Without a click the host dispatches the action alone. With one the SDK
+first finds the target's click point, as for its own callers, and refuses the action when it finds none. No world
+and no click point are named. This host does not send `itemId`: a widget's item is the one it holds when the action
+runs. A true return acknowledges SDK admission, never the game's outcome. It is what `Client.invokeMenuAction` of the
+Titan SDK does, with and without `skipClick`. Neither operation is offered to a provider's own host.
+
 Optional `topLevelReads`, `listReads` and `localPlayerReads` capability booleans independently enable
 the role and collection operations below; omitted flags mean false. If
 `listReads` is true, the capability must also report `maxListEntries:32768`,
@@ -1317,6 +1340,7 @@ and answers no bytes. A request which is not one of its operation throws. A widg
 | `actorStates` | 0 players or 1 NPCs, world view ID, its incarnation | `0x41535431`, the number of rows, and for each 24 integers: index, incarnation (two), what is known (1 definition, 2 interaction, 4 health, 8 animation, 16 orientation, 32 spot animations, 64 position, 128 name, 256 overhead text), definition, interaction type, index and phase, health ratio and scale, animation, orientation, spot animations (count, hash, the first in the lowest of four slots), X, Y, pose, idle pose, path tile X and Y, a player's combat level, the cycles its overhead text is there for, and a zero. Then a name for each row which has one, and then an overhead text for each which has one |
 | `groundItems` | World view ID, and its incarnation unless it is any | The number of piles, the server tick, and for each plane, scene X and Y, identity (64 bits), item, quantity, the ticks at which others see it and it goes, ownership, 1 when others never see it |
 | `graphicsObjects` | The same | The number of objects, and for each identity (64 bits), spot animation, scene-local X and Y in 1/128 of a tile, plane, height, the client cycle it starts at, its animation or -1 when that is over, and its frame |
+| `graphicsObjects.v2` | The same | The complete world list in the same order and 40-byte row layout. The owned Java reply can exceed 4 MiB. Providers can test for v2 with `supports("titan.game.read.graphicsObjects.v2")`. Older hosts expose v1, which visits the first 256 nodes. |
 | `hoveredTile` | | 1, and the plane, X and Y of the top-level scene's tile which the game's own "Walk here" goes to, or 0 while its menu has no such entry. It stays while the menu is open |
 | `menuPlace` | Neither, or the menu's generation and a row of it which has one of the game's own submenus | 1, and the X, Y, width and height which the game draws the open menu or that submenu with, in the canvas, or 0 while no menu is drawn |
 | `loot` | The number of one of the last 64 of `LootReceived` | 1, whose it was (0 a monster's, 1 a player's, 2 as the server says), NPC ID, index, combat level, world X and Y, plane, name, and the number of items with the ID and quantity of each, or 0. Loot is followed only while a plugin of the Titan SDK hears of it |

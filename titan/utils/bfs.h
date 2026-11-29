@@ -68,10 +68,14 @@ inline constexpr int32_t kBlockFloorDecoration = 0x40000;
 inline constexpr int32_t kFullyBlocked =
     kBlockFull | kBlockFloor | kBlockObject | kBlockFloorDecoration;
 
-// Per-edge movement blocks, in RuneLite's CollisionDataFlag naming. The raw
-// bits are titan::CollisionFlag's WALL_* values named from the other side.
-inline constexpr int32_t kNW = 0x1, kN = 0x2, kNE = 0x4, kE = 0x8;
-inline constexpr int32_t kSE = 0x10, kS = 0x20, kSW = 0x40, kW = 0x80;
+inline constexpr int32_t kNW = CollisionFlag::WALL_NW_CORNER;
+inline constexpr int32_t kN = CollisionFlag::WALL_NORTH;
+inline constexpr int32_t kNE = CollisionFlag::WALL_NE_CORNER;
+inline constexpr int32_t kE = CollisionFlag::WALL_EAST;
+inline constexpr int32_t kSE = CollisionFlag::WALL_SE_CORNER;
+inline constexpr int32_t kS = CollisionFlag::WALL_SOUTH;
+inline constexpr int32_t kSW = CollisionFlag::WALL_SW_CORNER;
+inline constexpr int32_t kW = CollisionFlag::WALL_WEST;
 
 // Line-of-sight blocks (separate bits in the same flag word).
 inline constexpr int32_t kLosFull = 0x20000, kLosN = 0x400, kLosE = 0x1000,

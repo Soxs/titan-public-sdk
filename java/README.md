@@ -24,6 +24,9 @@ one native object query per tile.
 For a runnable standalone starter that plugin authors can copy or fork, see
 [`Soxs/titan-java-sample-plugin`](https://github.com/Soxs/titan-java-sample-plugin).
 
+For Mac builds, staging and DEV reload, see the [Mac authoring guide](../docs/mac_plugin_development.md).
+It distinguishes the native build JDK from the packaged Windows game JVM.
+
 ## Consume The SDK
 
 Published releases use Maven coordinates:
@@ -59,7 +62,7 @@ TitanClient's embedded runtime provides the Guice runtime.
 A plugin written with RuneLite's API and framework needs one line of Gradle:
 
 ```gradle
-plugins { id 'net.titan.runelite' version '0.2.0' }
+plugins { id 'net.titan.runelite' version '0.2.3' }
 ```
 
 It brings `net.titan:titan-runelite` (RuneLite's plugin framework, HTTP types and game
@@ -95,14 +98,15 @@ plugin installed from RuneLite's Plugin Hub does not see it.
 ## Using the RuneLite game API from a Titan plugin
 
 A Titan-style plugin can use RuneLite's game API too. Add the extended RuneLite API
-alongside the ordinary Titan plugin SDK. The
+alongside the ordinary Titan plugin SDK, with the same version number: it holds the
+game API of RuneLite 1.13.6. The
 matching client supplies both dependencies at runtime. Keep them out of your
 plugin JAR.
 
 ```gradle
 dependencies {
-    compileOnly 'net.titan:titan-plugin-api:0.2.22'
-    compileOnly 'net.titan:titan-runelite-api:1.13.6-titan.3'
+    compileOnly 'net.titan:titan-plugin-api:0.2.23'
+    compileOnly 'net.titan:titan-runelite-api:0.2.23'
 }
 ```
 
@@ -132,13 +136,22 @@ private boolean talkTo(int worldViewId, int npcIndex) {
 }
 ```
 
-`NPC.interact(String)`, `Player.interact(int)` and `net.runelite.api.widgets.Widget.interact(String)`
-are Titan extensions. A true result means Titan accepted the request. For players,
+`NPC.interact(String)`, `Player.interact(int)`, `TileObject.interact(String)` and
+`net.runelite.api.widgets.Widget.interact(String)` are Titan extensions. A true result means Titan accepted the
+request. `TileObject.interact` is there on every `GameObject`, `WallObject`, `DecorativeObject` and `GroundObject`:
+Titan checks that the scene is the one the object was read in and that its place still holds it. For players,
 pass the one-based slot (1–8) of an action currently offered on the top-level
 player's menu. Titan checks the player and option again at dispatch. Widget
 actions use the visible menu label and support Titan's
 submenu syntax, such as `widget.interact("Op/Subop")`. Observe subsequent
 game state to determine the outcome.
+
+`Client.menuAction(p0, p1, action, id, itemId, option, target)` works as in RuneLite: on the client thread it
+dispatches the action alone, with no click, and tells nothing of what became of it. The overload with a last
+`boolean click` is a Titan extension. With `true` Titan first clicks the target, at a point it finds itself, and
+refuses the action when it finds none; with `false` it is the original. It returns whether Titan accepted the
+action. A widget's item is the one the widget holds when the action runs, and `option` and `target` are at most
+255 UTF-8 bytes. Both are what `net.titan.api.Client.invokeMenuAction` does with and without `skipClick`.
 Use the usual Titan event bus and lifecycle for ordinary Titan plugins. RuneLite
 game API coverage depends on which methods the installed compatibility provider
 implements. Plugins using this extension require the matching Titan runtime.
@@ -896,9 +909,7 @@ public final class MyPlugin implements Plugin {
         BreakCommand command = BreakHandler.poll(this);
         if (command.shouldBreak()) {
             stopIssuingNewWork();
-            if (hasReachedSafeBoundary()) {
-                BreakHandler.paused(this);
-            }
+            BreakHandler.paused(this);
         } else if (command.shouldResume() && clientIsWorldReady()) {
             resumeWork();
             BreakHandler.running(this);
@@ -920,12 +931,7 @@ public final class MyPlugin implements Plugin {
     }
 
     private void stopIssuingNewWork() {
-        // Cancel/quiet this plugin's workers without starting another action.
-    }
-
-    private boolean hasReachedSafeBoundary() {
-        // Replace with the plugin-specific worker/player-idle checks.
-        return false;
+        // Stop this plugin's workers before returning.
     }
 
     private void resumeWork() {
@@ -933,6 +939,12 @@ public final class MyPlugin implements Plugin {
     }
 }
 ```
+
+This example can pause on the first `shouldBreak()` tick. The player may still
+be animating. If your plugin needs to finish an action first, call
+`BreakHandler.defer(this, 600, "Finishing current action")`, then poll on
+subsequent ticks and call `paused(this)` when ready. Break Handler proceeds
+once every active participant has acknowledged the break.
 
 Pass `false` to `register(plugin, false)` for a participant-only plugin:
 it joins global pause/resume quorums but does not own a schedule. `stop` keeps

@@ -878,11 +878,9 @@ public:
     GraphicsObjectQuery() {
         auto* b = detail::backend();
         if (!b) return;
-        constexpr uint32_t kMax = 256;
-        std::vector<TitanPluginSdk::GraphicsObjectState> buf(kMax);
-        const uint32_t n = (std::min)(b->getGraphicsObjects(buf.data(), kMax), kMax);
-        items_.reserve(n);
-        for (uint32_t i = 0; i < n; ++i) items_.emplace_back(buf[i]);
+        const auto rows = detail::readGraphicsObjectSnapshot(*b);
+        items_.reserve(rows.size());
+        for (const auto& row : rows) items_.emplace_back(row);
     }
 
     /// Keep only graphics objects with the given spot-anim definition id.

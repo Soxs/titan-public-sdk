@@ -1,4 +1,9 @@
 pluginManagement {
+    // Use the reviewed local tooling before its next published Maven release.
+    def localTooling = providers.gradleProperty('titanDevToolingRoot')
+        .orElse(providers.environmentVariable('TITAN_DEV_TOOLING_ROOT')).orNull
+    if (localTooling) includeBuild(localTooling)
+
     repositories {
         maven {
             name = 'titan'

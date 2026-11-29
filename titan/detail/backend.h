@@ -28,6 +28,9 @@
 
 #include "abi.h"
 
+#include <algorithm>
+#include <vector>
+
 namespace titan {
 namespace detail {
 
@@ -867,6 +870,31 @@ struct IBackend {
     virtual TitanPluginSdk::WorldEntityLookupStatus lookupWorldEntityDefinition(int32_t, uint64_t, uint64_t,
         uint64_t, TitanPluginSdk::WorldEntityDefinitionState*) { return TitanPluginSdk::WorldEntityLookupStatus::Unavailable; }
 };
+
+/// HostGameV1 returns the number copied. A full buffer needs a retry to
+/// distinguish an exact fit from a truncated snapshot.
+template<class Backend>
+std::vector<TitanPluginSdk::GraphicsObjectState> readGraphicsObjectSnapshot(Backend& host) {
+    constexpr uint32_t initialCapacity = 32;
+    // Remember only a size. Each call owns its rows, including nested reads.
+    static thread_local uint32_t nextCapacity = initialCapacity;
+    uint32_t capacity = nextCapacity;
+    for (;;) {
+        // A retry overwrites the entire prefix, so release it before growing.
+        std::vector<TitanPluginSdk::GraphicsObjectState> rows(capacity);
+        const auto count = (std::min)(host.getGraphicsObjects(rows.data(), capacity), capacity);
+        if (count < capacity || capacity == UINT32_MAX) {
+            // Reuse a good fit on the next read. Shrink after a sparse scene
+            // with a little headroom for new spawns.
+            // Leave room for a few spawns even after an empty scene.
+            nextCapacity = count < capacity / 2 ? (std::max)(4u, count + count / 8 + 1) : capacity;
+            rows.resize(count);
+            return rows;
+        }
+        const uint64_t grown = (std::max<uint64_t>)(initialCapacity, 2ull * capacity + 1);
+        capacity = static_cast<uint32_t>((std::min<uint64_t>)(grown, UINT32_MAX));
+    }
+}
 
 /// Per-DLL static slot. Each plugin DLL and `client.dll` has its own copy;
 /// both install their own backend and the fluent facades dispatch through

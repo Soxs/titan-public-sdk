@@ -42,6 +42,7 @@ class TitanDevPlugin implements Plugin<Project> {
         def providers = project.providers
         def logger = project.logger
         def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+        def isMac = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('mac')
         def titanLaunchTaskName = 'runViaTitan'
 
         def trimOrNull = { String value ->
@@ -88,7 +89,8 @@ class TitanDevPlugin implements Plugin<Project> {
         }
 
         def normalizedPath = { File file ->
-            file.toPath().toAbsolutePath().normalize().toString().replace('\\', '/')
+            def value = file.toPath().toAbsolutePath().normalize().toString()
+            isMac ? value : value.replace('\\', '/')
         }
 
         def expandTitanPath = { String rawPath ->
@@ -111,31 +113,19 @@ class TitanDevPlugin implements Plugin<Project> {
         }
 
         def launcherReleaseFromRepositoryRoot = { File repositoryRoot ->
-            if (repositoryRoot == null || !isWindows) {
-                return null
-            }
+            repositoryRoot == null ? null : TitanDevPlatform.activeRelease(repositoryRoot)
+        }
 
-            def stateJson = new File(repositoryRoot, 'state.json')
-            if (!stateJson.isFile()) {
-                return null
-            }
-
-            try {
-                def state = new JsonSlurper().parse(stateJson)
-                def version = state?.current_version?.toString()
-                if (version == null || !version.matches(/[A-Za-z0-9._-]{1,64}/)) {
-                    return null
-                }
-
-                def candidate = new File(repositoryRoot, "releases/${version}")
-                if (new File(candidate, 'controller.exe').isFile() && new File(candidate, 'manifest.json').isFile()) {
-                    return candidate
-                }
-            } catch (ignored) {
-                return null
-            }
-
-            return null
+        def resolveMacApp = {
+            def configured = trimOrNull(ext.clientApp.getOrNull())
+                ?: trimOrNull(providers.gradleProperty('titanClientApp').orNull)
+                ?: trimOrNull(providers.environmentVariable('TITAN_CLIENT_APP').orNull)
+            TitanDevPlatform.macApp(configured ? expandTitanPath(configured) : null,
+                new File(System.getProperty('user.home')))
+        }
+        def manifestPath = { File file ->
+            def nativePath = normalizedPath(file)
+            isMac ? TitanDevPlatform.winePath(nativePath) : nativePath
         }
 
         def configuredTitanClientRoot = {
@@ -155,6 +145,8 @@ class TitanDevPlugin implements Plugin<Project> {
         }
 
         def launcherRepositoryClientRoot = {
+            if (isMac) return TitanDevPlatform.macRelease(new File(System.getProperty('user.home')),
+                TitanDevPlatform.appMetadata(resolveMacApp()))
             launcherReleaseFromRepositoryRoot(new File(System.getProperty('user.home'), '.titanclient/repository'))
         }
 
@@ -167,6 +159,9 @@ class TitanDevPlugin implements Plugin<Project> {
             }
 
             addCandidate(launcherRepositoryClientRoot())
+            // Inspection must describe the selected Mac app, never an unrelated
+            // source build found above the plugin project. Explicit clientRoot still works.
+            if (isMac) return candidates
 
             if (isWindows) {
                 def programFiles = System.getenv('ProgramFiles')
@@ -195,10 +190,13 @@ class TitanDevPlugin implements Plugin<Project> {
             }
 
             def seen = [] as Set
-            candidates.findAll { seen.add(it.absolutePath.toLowerCase(Locale.ROOT)) }
+            candidates.findAll { seen.add(isWindows ? it.absolutePath.toLowerCase(Locale.ROOT) : it.absolutePath) }
         }
 
         def titanClientRootHelp = { File checkedController = null ->
+            if (isMac) return 'No active Java runtime was found for the selected TitanClient.app. ' +
+                'Open that app once and let its launcher finish updating. The active release comes from repository/state.json, ' +
+                'not the newest release folder. For an explicit native filesystem override use -PtitanClientRoot=/path/to/repository.'
             def lines = []
             if (checkedController != null) {
                 lines << "TitanClient controller.exe was not found."
@@ -403,7 +401,8 @@ class TitanDevPlugin implements Plugin<Project> {
         }
 
         def writeDevSessionManifest = { Integer defaultDebugPort ->
-            def controller = resolveTitanController()
+            // The native wrapper syncs its own runtime on first run. Staging a Mac manifest must not require an existing prefix.
+            def controller = isMac ? null : resolveTitanController()
             def root = titanDevRoot()
             def generation = readGeneration()
             if (generation <= 0) {
@@ -422,15 +421,17 @@ class TitanDevPlugin implements Plugin<Project> {
                 schema_version    : 1,
                 session_id        : ensureSessionId(),
                 slug              : slug,
-                source_root       : normalizedPath(project.projectDir),
+                source_root       : manifestPath(project.projectDir),
                 build_config      : providers.gradleProperty('titanBuildConfig').orElse('Java').get(),
                 sdk_version       : 0,
-                titan_install_root: normalizedPath(controller.parentFile),
-                dev_plugin_dir    : normalizedPath(devPluginDir),
-                staged_jar        : normalizedPath(stagedJar),
+                runtime_kind      : 'java',
+                dev_plugin_dir    : manifestPath(devPluginDir),
+                staged_jar        : manifestPath(stagedJar),
                 loader_mode       : 'DebuggableLoadLibrary',
                 generation        : generation
             ]
+
+            if (controller != null) manifest.titan_install_root = normalizedPath(controller.parentFile)
 
             def debugPort = resolveJavaDebugPort(defaultDebugPort)
             if (debugPort != null) {
@@ -474,6 +475,11 @@ class TitanDevPlugin implements Plugin<Project> {
                 dependsOn project.tasks.named('jar')
                 from project.tasks.named('jar').flatMap { it.archiveFile }
                 into titanPluginDir
+                doFirst {
+                    if (isMac && !providers.gradleProperty('titanPluginDir').isPresent() &&
+                        !providers.environmentVariable('TITAN_PLUGIN_DIR').isPresent())
+                        throw new GradleException('On Mac use runViaTitan/reloadViaTitan for a scoped dev session, or set titanPluginDir to the native Wine user plugins directory explicitly.')
+                }
                 doLast {
                     logger.lifecycle("Staged ${project.tasks.jar.archiveFile.get().asFile.name} into ${titanPluginDir}")
                 }
@@ -527,6 +533,12 @@ class TitanDevPlugin implements Plugin<Project> {
                 description = 'Stage this plugin and open its dedicated TitanClient DEV tab, or hot reload it there when it is open.'
                 dependsOn project.tasks.named('writeTitanDevSession')
                 doFirst {
+                    if (isMac) {
+                        workingDir project.projectDir
+                        commandLine TitanDevPlatform.macCommand(resolveMacApp(), titanDevSessionFile(),
+                            name == 'reloadTitanClient' ? 'reload' : 'run')
+                        return
+                    }
                     def controller = resolveTitanController()
                     verifyTitanJavaEmbedded(controller)
                     workingDir controller.parentFile
@@ -548,6 +560,12 @@ class TitanDevPlugin implements Plugin<Project> {
                 description = 'Stage this plugin and hot reload it in its open TitanClient DEV tab. Add -t to do it on every save.'
                 dependsOn project.tasks.named('writeTitanDevSession')
                 doFirst {
+                    if (isMac) {
+                        workingDir project.projectDir
+                        commandLine TitanDevPlatform.macCommand(resolveMacApp(), titanDevSessionFile(),
+                            name == 'reloadTitanClient' ? 'reload' : 'run')
+                        return
+                    }
                     def controller = resolveTitanController()
                     workingDir controller.parentFile
                     commandLine controller, '--dev-mode',
@@ -567,6 +585,12 @@ class TitanDevPlugin implements Plugin<Project> {
                 description = 'Stage this plugin, launch/recycle its Titan DEV tab, and enable JDWP on port 5005 by default.'
                 dependsOn project.tasks.named('writeTitanDevSessionDebug')
                 doFirst {
+                    if (isMac) {
+                        workingDir project.projectDir
+                        commandLine TitanDevPlatform.macCommand(resolveMacApp(), titanDevSessionFile(),
+                            name == 'reloadTitanClient' ? 'reload' : 'run')
+                        return
+                    }
                     def controller = resolveTitanController()
                     verifyTitanJavaEmbedded(controller)
                     workingDir controller.parentFile

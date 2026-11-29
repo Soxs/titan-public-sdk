@@ -30,6 +30,8 @@ import org.gradle.api.provider.Property
  */
 abstract class TitanDevExtension {
     abstract Property<String> getClientRoot()
+    /** macOS application bundle; falls back to titanClientApp / TITAN_CLIENT_APP. */
+    abstract Property<String> getClientApp()
     abstract Property<String> getSessionSlug()
     abstract Property<Integer> getJavaDebugPort()
 

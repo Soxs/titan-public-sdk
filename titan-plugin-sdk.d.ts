@@ -5142,15 +5142,16 @@ interface PanelElement {
             cachedRegion(regionId: number): CachedCollisionRegion | null;
             /** Copy the full loaded scene and its instance-template mapping. */
             currentScene(): LiveCollisionScene | null;
+            /** WALL_* identifies a tile edge or corner. BLOCKED_* tests the destination for a step in that direction. */
             readonly Flag: {
-                readonly WALL_SE_CORNER: number;
-                readonly WALL_SOUTH: number;
-                readonly WALL_SW_CORNER: number;
-                readonly WALL_WEST: number;
                 readonly WALL_NW_CORNER: number;
                 readonly WALL_NORTH: number;
                 readonly WALL_NE_CORNER: number;
                 readonly WALL_EAST: number;
+                readonly WALL_SE_CORNER: number;
+                readonly WALL_SOUTH: number;
+                readonly WALL_SW_CORNER: number;
+                readonly WALL_WEST: number;
                 readonly BLOCK_FLOOR: number;
                 readonly BLOCK_FLOOR_DECORATION: number;
                 readonly BLOCK_OBJECT: number;

@@ -759,6 +759,31 @@ ctest --test-dir build-html-host -C Release --output-on-failure
 ./build-html-host/Release/html_ui_host_smoke.exe ./build-html-host/runtime/Release soak-repeat
 ```
 
+For the Mac backend, use the Release `html_ui_host_smoke.exe` from this separate
+test build; keep `TITAN_HTML_UI_TESTS=OFF` in the production controller build.
+The manual `wine-native-host` case exercises the Windows Host and Sandbox through
+the real native broker, rather than contacting that broker directly.
+
+Run it in an exclusively owned Wine test prefix. Start the signed app's
+`TitanHtmlBroker` through the test harness and inherit its readiness endpoint as
+`TITAN_HTML_BRIDGE_PORT` and `TITAN_HTML_BRIDGE_TOKEN` in the probe environment.
+Keep the token out of arguments, logs and reports. With `wine` selecting the
+candidate runtime, `probe` the copied test executable, and `probe_dir_windows`
+the Wine path to its owned directory, run separate processes for both profiles:
+
+```bash
+TITAN_WINE_PROFILE=mac-memory-v1 "$wine" "$probe" "$probe_dir_windows" wine-native-host
+TITAN_WINE_PROFILE=mac-temp-v1 "$wine" "$probe" "$probe_dir_windows" wine-native-host
+```
+
+Bound each process to 120 seconds and use the harness's normal owned-prefix
+cleanup. Each must exit successfully with a matching-profile JSON receipt.
+The case checks packaged HTML/CSS/JS pixels, state and message exchange,
+read-only frame publication, resize and close/reopen without a Windows HTML
+runtime directory. Its retirement checks count host sessions; native process
+reaping remains a separate native HTML check. This case is not yet part of the
+automatic Mac smoke gate; existing Windows CTest cases are unchanged.
+
 An absent SDK makes the real-renderer suite report an explicit skip. It does
 not establish integration success. The dedicated workflow uploads test
 diagnostics only; it does not publish runtime or plugin artifacts.

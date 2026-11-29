@@ -40,8 +40,12 @@ A green `build` without a "Not supplied" list is the check you can make yourself
   RuneLite's, so write the Titan ones in full.
 - Use it for what RuneLite does not do: `Titan.webWalk()`, `Titan.itemPrices()`, the helpers in `net.titan.api.utils`
   (`Walk`, `Bank`, `Inventory`, `Equipment`, `Dialogue`, `Shop`, `Ge`, `Magic`, `Prayers`, ...) and `net.titan.api.queries`.
-  RuneLite objects also have `npc.interact("Talk-to")`, `player.interact(slot)` and `widget.interact("Activate")`. A `true`
-  result means the request was accepted: watch the game's state for its outcome.
+  RuneLite objects also have `npc.interact("Talk-to")`, `player.interact(slot)`, `widget.interact("Activate")` and, on a
+  `GameObject`, `WallObject`, `DecorativeObject` or `GroundObject`, `object.interact("Open")`. A `true` result means the
+  request was accepted: watch the game's state for its outcome.
+- `client.menuAction(p0, p1, action, id, itemId, option, target)` works as in RuneLite: the action alone, with no click, on
+  the client thread. `client.menuAction(..., true)` is Titan's: it clicks the target first, at a point Titan finds, and
+  returns whether the action was accepted.
 - Do not use `net.titan.api.plugins`, `eventbus`, `config`, `overlay`, `panel` or `Titan.getInjector()` here. Those belong to
   Titan-style plugins, and RuneLite's equivalents work.
 - Signatures: the sources of `net.titan:titan-plugin-api` and `net.titan:titan-runelite` are attached in the IDE, and are

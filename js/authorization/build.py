@@ -43,4 +43,6 @@ if __name__ == "__main__":
             parser.error("Output must differ from input")
         source += "\n" + args.plugin.read_text(encoding="utf-8")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(source, encoding="utf-8", newline="\n")
+    # Explicit bytes preserve canonical LF on every host, including macOS's
+    # system Python 3.9 (Path.write_text(newline=...) requires Python 3.10).
+    args.output.write_bytes(source.encode("utf-8"))

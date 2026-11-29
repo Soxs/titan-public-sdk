@@ -15,7 +15,7 @@ import java.util.jar.JarFile
  * {@code net.titan.runelite} -- a Titan plugin written with the RuneLite API.
  *
  * <pre>
- * plugins { id 'net.titan.runelite' version '0.2.0' }
+ * plugins { id 'net.titan.runelite' version '0.2.3' }
  * </pre>
  *
  * is the whole build. It brings RuneLite's API and plugin framework, Titan's own SDK and Lombok,

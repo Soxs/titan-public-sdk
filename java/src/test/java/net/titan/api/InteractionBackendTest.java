@@ -1,17 +1,26 @@
 package net.titan.api;
 
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import net.titan.api.internal.InteractionBackend;
 import net.titan.api.internal.TitanRuntime;
+import net.titan.api.utils.Bank;
+import net.titan.gamevals.ObjectID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -83,6 +92,40 @@ class InteractionBackendTest {
         assertTrue(groundItem.interact("Take"));
         assertEquals("groundItem", backend.call);
         assertArrayEquals(new Object[] { "Take", 995, 3210, 3211 }, backend.args);
+    }
+
+    @Test
+    void bankHelpersFindAndOpenVarlamoreBankTable() {
+        useBackend(new RecordingBackend());
+        List<TileObject> objects = new ArrayList<>();
+        Player local = new Player();
+        Client client = (Client) Proxy.newProxyInstance(Client.class.getClassLoader(),
+            new Class<?>[] { Client.class }, (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "tileObjects": return objects;
+                    case "localPlayer": return Optional.of(local);
+                    case "npcs": return List.of();
+                    default: throw new AssertionError("Unexpected Client call: " + method.getName());
+                }
+            });
+        Injector injector = Guice.createInjector(binder -> binder.bind(Client.class).toProvider(() -> client));
+        TitanRuntime.setInjector(injector);
+        try {
+            objects.add(tileObject(ObjectID.BANK_DEPOSIT_BOX, 1, 0, "Deposit"));
+            assertFalse(Bank.isNearBank());
+            assertFalse(Bank.open());
+            assertNull(backend.call);
+
+            TileObject table = tileObject(ObjectID.CAM_TORUM_BANK_TABLE, 2, 0, "Bank", "Collect");
+            objects.add(table);
+            assertTrue(Bank.isNearBank());
+            assertTrue(Bank.open());
+            assertEquals("tileObject", backend.call);
+            assertEquals("Bank", backend.args[0]);
+            assertSame(table, backend.args[1]);
+        } finally {
+            TitanRuntime.clearInjector(injector);
+        }
     }
 
     @Test

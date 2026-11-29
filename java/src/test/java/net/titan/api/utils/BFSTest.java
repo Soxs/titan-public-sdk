@@ -4,6 +4,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import net.titan.api.Client;
+import net.titan.api.CollisionFlag;
 import net.titan.api.NPC;
 import net.titan.api.Player;
 import net.titan.api.WorldArea;
@@ -271,6 +272,28 @@ class BFSTest {
             .append(',').append(fmt(BFS.pathLength(new WorldPoint(3206, 3205, 0, 7))))
             .append(',').append(fmt(BFS.findPath(new WorldPoint(3207, 3205, 0, 0))));
         return out.toString();
+    }
+
+    @Test
+    void wallFlagsIdentifyTheEdgeCrossedOnEntry() {
+        install();
+        Client client = injector.getInstance(Client.class);
+        assertWall(client, -1,  1, 0x01, CollisionFlag.WALL_NW_CORNER);
+        assertWall(client,  0,  1, 0x02, CollisionFlag.WALL_NORTH);
+        assertWall(client,  1,  1, 0x04, CollisionFlag.WALL_NE_CORNER);
+        assertWall(client,  1,  0, 0x08, CollisionFlag.WALL_EAST);
+        assertWall(client,  1, -1, 0x10, CollisionFlag.WALL_SE_CORNER);
+        assertWall(client,  0, -1, 0x20, CollisionFlag.WALL_SOUTH);
+        assertWall(client, -1, -1, 0x40, CollisionFlag.WALL_SW_CORNER);
+        assertWall(client, -1,  0, 0x80, CollisionFlag.WALL_WEST);
+    }
+
+    private void assertWall(Client client, int dx, int dy, int rawFlag, int namedWall) {
+        assertEquals(rawFlag, namedWall);
+        int x = 5, y = 5;
+        flags[x * SIZE + y] = rawFlag;
+        assertTrue(CollisionFlag.isBlocked(client, 0, x + dx, y + dy, -dx, -dy));
+        assertFalse(CollisionFlag.isBlocked(client, 0, x - dx, y - dy, dx, dy));
     }
 
     @Test

@@ -87,6 +87,10 @@ tasks.named('sourcesJar') {
     dependsOn tasks.named('generateTitanGamevals')
 }
 
+tasks.named('processTestResources') {
+    from('../titan/bank_sets.h') { into 'net/titan/api' }
+}
+
 tasks.named('javadoc') {
     dependsOn tasks.named('generateTitanGamevals')
 }

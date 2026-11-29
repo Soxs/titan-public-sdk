@@ -9,7 +9,8 @@ plugins {
 }
 
 group = 'net.titan'
-version = '1.13.6-titan.1'
+// Numbered with the Java SDK, as every artifact here is. The RuneLite release it holds is the baseline below.
+version = providers.gradleProperty('titanJavaSdkVersion').get()
 def baseline = '1.13.6'
 def httpBaseline = '1.2.26'
 

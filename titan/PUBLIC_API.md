@@ -1512,7 +1512,7 @@ headers below; publishing native contracts does not expose private client IPC.
 | `<titan/worker.h>` | `PluginWorker` and `startPluginWorker(owner, fn)` with instance context and a lifetime lease retained through join |
 | `<titan/client.h>` | Top-level free helpers (`titan::log`, `titan::logf`, `titan::addChatMessage`, `titan::runOnClientTick`, `titan::runOnRender`) plus the **state** facade factories under `titan::state::*` (`client()`, `camera()`, `hider()`, `audio()`, `cache()`, `vars()`, `skills()`, `prayers()`, `script()`, `widgets()`, `idle()`, `proxy()`, `login()`, `walk()`, `itemContainer()`, `itemDef()`, and `world::current() / list() / hop() / hopByListIndex() / hopIngame()`) |
 | `<titan/query.h>` | **Query** factories under `titan::queries::*` -- `npcs()`, `players()`, `objects()`, `groundItems()`, `inventory()`, `projectiles()`, `graphicsObjects()`, `widgets([groupId])` |
-| `<titan/collision.h>` | `titan::CollisionFlag::*` masks + `titan::state::collisions()` with live single-tile reads and SDK 112 immutable bulk cached-region/current-scene snapshots. |
+| `<titan/collision.h>` | `titan::state::collisions()` provides live tile reads and, since SDK 112, immutable bulk snapshots of cached regions and the current scene. In `titan::CollisionFlag`, `WALL_*` names the edge or corner on the tile being read (`WALL_NORTH = 0x2`). `BLOCKED_*` names the direction of travel into that tile, so `BLOCKED_SOUTH` includes its north wall. Rebuild plugins that use the corrected `WALL_*` constants. |
 | `<titan/definition_extras.h>` | Optional `titan::definitions` reads: `widgetModelId(address)`, `npcBaseId(worldViewId, hashIndex)`, `itemWornActions(itemId)`, and (SDK 158) `itemIntParam(itemId, paramId)` / `itemIntParamsAvailable(itemId)`, which return a cached item definition's integer param without applying the ParamComposition default. Live reads require the game thread; worn labels come from immutable cache definitions. Missing capability/data returns `nullopt`. Negotiated separately from native records; since SDK v146 every widget read also carries the model id as `Widget::modelId()`. |
 | `<titan/web_walker.h>` | Read-only asynchronous `titan::webWalker()` path generation: `submit`, `poll`, `copySteps`, `cancel`, and `release` (SDK 112). Requests and walks take `forbiddenTiles` and `forbiddenAreas` (`titan::WorldArea`): an area is every one of its tiles, so no step, transport or teleport of the route may end inside it; leave out an area the trip starts or ends in. |
 | `<titan/web_walker_areas.h>` | The wire convention behind `forbiddenAreas`, for walker engines and callers that fill the ABI arrays by hand: an area is two tagged `WorldPointState` entries in the existing forbidden array (`appendWebPathForbiddenArea`, `appendWebPathForbiddenOutline`, `decodeWebPathForbidden`). No HostApi or payload change; an engine that predates it does not avoid areas, which is why `<titan/web_walker.h>` also sends outlines by default. |
@@ -1581,6 +1581,13 @@ query objects; finalize with `forEach`, `first`, `toVector`, `count`,
 | `titan::queries::projectiles()` | `ProjectileQuery` | `spotAnim(id)`, `targetingEntity(decodedHash)`, `fromEntity(decodedHash)`, `targetingActor(actor)`, `fromActor(actor)`, `startedAfterTick(t)`, `endsBeforeTick(t)`, `activeDuring(t)`, + LocatableQuery |
 | `titan::queries::graphicsObjects()` | `GraphicsObjectQuery` | `spotAnim(id)`, `onPlane(plane)`, `startedAfterTick(t)`, `startedBeforeTick(t)`, + LocatableQuery |
 | `titan::queries::widgets([groupId])` | `WidgetQuery` | Loaded flat widgets plus recursive dynamic descendants. `packedId(id)`, `group(id)`, `child(componentId)`, `slot(index)`, `textContains(text)` / `textContains({a, b})` (any match; SDK 101), `textEquals(text)`, `isVisible()`, `isHidden()`, `type(id)`, `contentType(id)`, `itemId(id)`, `children()` (up to 2048 per parent since SDK 124; clipping sets the flag), `isTruncated()`, + generic terminals |
+
+Graphics-object queries in C++, Java and JavaScript read the full snapshot across
+active world views. The native ABI v1 getter `getGraphicsObjects(out, max)`
+copies up to `max` records and returns the number copied. If it fills the
+buffer, retry with a larger buffer to obtain the full list. Spawn, move and
+despawn callbacks compare successive host snapshots independently of any
+plugin's buffer size.
 
 Interaction query filters (`interactingWith(...)`, `interactingWithLocal()`,
 `notInteracting()`, `notTargetedByOtherPlayers()`) use active interaction
@@ -1823,10 +1830,14 @@ to make preparation progress visible in coordinator snapshots.
 - Poll before reporting. `poll` and the three convenience phase queries record
   the current epoch; pause/defer/error/running reports for stale epochs fail
   closed.
-- On `PREPARE`, stop issuing new work and call `paused` only at a safe
-  boundary. `defer` is a retry hint and does not extend the coordinator's
-  deadline. Remain paused through `BREAK_ACTIVE`. On `RESUME`, wait until the
-  client is world-ready, restart safely, and call `running`.
+- On `PREPARE`, your plugin decides when it can pause. If it can stop issuing
+  actions immediately, call `paused` on that same poll, even while the player
+  is moving or animating. If it needs to finish an action first, call `defer`
+  with a retry hint and reason, then poll again and call `paused` when ready.
+- As soon as all active participants have reported `paused` for this break,
+  Break Handler can start the AFK break or attempt logout. Keep your plugin
+  paused through `BREAK_ACTIVE`. On `RESUME`, wait until the client is
+  world-ready, restart safely, and call `running`.
 - Register/start in `onEnable`, and stop/unregister in `onDisable`. The host
   also removes registrations during disable, fault, reload, and unload, so
   cleanup calls are intentionally idempotent.

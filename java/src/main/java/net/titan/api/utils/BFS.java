@@ -1,6 +1,7 @@
 package net.titan.api.utils;
 
 import net.titan.api.Client;
+import net.titan.api.CollisionFlag;
 import net.titan.api.NPC;
 import net.titan.api.Player;
 import net.titan.api.Titan;
@@ -60,8 +61,14 @@ public final class BFS {
     private static final int FULLY_BLOCKED = BLOCK_FULL | BLOCK_FLOOR | BLOCK_OBJECT | BLOCK_FLOOR_DECORATION;
 
     // Per-edge movement blocks.
-    private static final int M_NW = 0x1, M_N = 0x2, M_NE = 0x4, M_E = 0x8;
-    private static final int M_SE = 0x10, M_S = 0x20, M_SW = 0x40, M_W = 0x80;
+    private static final int M_NW = CollisionFlag.WALL_NW_CORNER;
+    private static final int M_N = CollisionFlag.WALL_NORTH;
+    private static final int M_NE = CollisionFlag.WALL_NE_CORNER;
+    private static final int M_E = CollisionFlag.WALL_EAST;
+    private static final int M_SE = CollisionFlag.WALL_SE_CORNER;
+    private static final int M_S = CollisionFlag.WALL_SOUTH;
+    private static final int M_SW = CollisionFlag.WALL_SW_CORNER;
+    private static final int M_W = CollisionFlag.WALL_WEST;
 
     // Line-of-sight blocks (separate bits in the same flag word).
     private static final int LOS_FULL = 0x20000, LOS_N = 0x400, LOS_E = 0x1000, LOS_S = 0x4000, LOS_W = 0x10000;

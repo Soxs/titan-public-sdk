@@ -11,7 +11,7 @@ Premium Developer). Titan loads a RuneLite plugin from your own computer for tho
 
 ## Run it
 
-| | Windows | macOS or Linux |
+| | Windows | macOS (matching wrapper/tooling) |
 |---|---|---|
 | Open Titan with the plugin | `.\gradlew run` | `./gradlew run` |
 | Hot reload it after a change | `.\gradlew reload` | `./gradlew reload` |
@@ -59,5 +59,13 @@ prints those this plugin makes, and `.\gradlew titanReport` prints them alone. T
 
 ## Another Titan
 
-Titan is found by itself. To use another build of it, set `titanClientRoot` in `gradle.properties` to the folder
-which holds `controller.exe`.
+On Windows Titan is found by itself. To use another Windows build, set `titanClientRoot` in `gradle.properties`
+to the folder which holds `controller.exe`.
+
+On Mac, use a wrapper with native dev-action support and set `TITAN_CLIENT_APP=/path/to/TitanClient.app`
+(or `titanClientApp` in `gradle.properties`). Until the matching Gradle tooling is published, set
+`TITAN_DEV_TOOLING_ROOT=/path/to/SoxClientOSRS/shared/java` to use the reviewed source through a composite build.
+Close an ordinary Titan session before `run`; later `run`/`reload` commands use the same owning manifest.
+Close Titan before switching projects. Mac runtime inspection reads the selected app's active Wine release,
+not the most recently modified folder. The Mac JDK builds the JAR; Titan's packaged Windows JVM runs it.
+Linux can build JARs, but these commands do not provide a supported Linux runtime launcher.

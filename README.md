@@ -108,7 +108,7 @@ for reproducible builds; see [version compatibility](titan/PUBLIC_API.md#version
 
 Start with **[titan-runelite-plugin-template](https://github.com/Soxs/titan-runelite-plugin-template)** for a
 plugin written with the RuneLite API, or copy the same files from [examples/runelite-plugin](examples/runelite-plugin). Its
-`build.gradle` is one line, `id 'net.titan.runelite' version '0.2.0'`, and `gradlew run` opens Titan with it.
+`build.gradle` is one line, `id 'net.titan.runelite' version '0.2.3'`, and `gradlew run` opens Titan with it.
 [What it brings](java/README.md#runelite-plugins)
 
 ### RuneLite support
@@ -149,9 +149,11 @@ Use the API as a `compileOnly` dependency. TitanClient's embedded Java runtime
 supplies the API and Guice classes at runtime.
 
 For RuneLite game types, add
-`compileOnly 'net.titan:titan-runelite-api:1.13.6-titan.3'` alongside the
-Titan plugin API. An ordinary Titan plugin can inject `net.runelite.api.Client`
-and call `npc.interact("Talk-to")`, `widget.interact("Activate")` or
+`compileOnly 'net.titan:titan-runelite-api:0.2.23'` alongside the
+Titan plugin API, with the Java SDK's own version number (0.2.23 or later).
+An ordinary Titan plugin can inject `net.runelite.api.Client`
+and call `npc.interact("Talk-to")`, `widget.interact("Activate")`,
+`object.interact("Open")`, `client.menuAction(...)` or
 `player.interact(option)` in its game-thread callback. Player options are
 one-based slots (1–8) in the current native menu for that top-level player.
 See [Using the RuneLite game API from a Titan plugin](java/README.md#using-the-runelite-game-api-from-a-titan-plugin).

@@ -6,9 +6,11 @@ plugins {
 }
 
 group = 'net.titan'
-version = '1.13.6-titan.3'
+// Numbered with the Java SDK, as every artifact here is. The RuneLite release it holds is the baseline below.
+version = providers.gradleProperty('titanJavaSdkVersion').get()
 def baseline = '1.13.6'
-def extendedTypes = ['net/runelite/api/NPC', 'net/runelite/api/Player', 'net/runelite/api/widgets/Widget']
+def extendedTypes = ['net/runelite/api/NPC', 'net/runelite/api/Player', 'net/runelite/api/widgets/Widget',
+                     'net/runelite/api/TileObject', 'net/runelite/api/Client']
 
 repositories {
     exclusiveContent {

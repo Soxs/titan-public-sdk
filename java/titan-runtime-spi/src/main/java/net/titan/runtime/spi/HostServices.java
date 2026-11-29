@@ -184,6 +184,22 @@ public interface HostServices {
      */
     default AutoCloseable registerUiContext(Component root, Consumer<Runnable> dispatcher,
                                            Consumer<Runnable> unownedDispatcher) { throw unavailable("ui.context.unowned"); }
+    /** Opt in one provider-owned, direct DefaultCaret subclass to the host's
+     * ordinary retirement of this root. Only that exact class's original JDK
+     * blink timer is stopped; subclasses, custom timers and foreign registered
+     * subtrees retain their own lifecycle. No caret callback is invoked.
+     * Capability: ui.context.caret.v1. Older hosts retain the three-argument path.
+     * @param root owned component subtree
+     * @param dispatcher synchronous owner-context dispatcher
+     * @param unownedDispatcher synchronous scope clearer
+     * @param exactCaret provider-loaded direct DefaultCaret subclass
+     * @return idempotent registration, also closed on disable/unload
+     */
+    default AutoCloseable registerUiContext(Component root, Consumer<Runnable> dispatcher,
+                                           Consumer<Runnable> unownedDispatcher,
+                                           Class<? extends javax.swing.text.DefaultCaret> exactCaret) {
+        throw unavailable("ui.context.caret.v1");
+    }
     /** Register a scope clearer before constructing any UI root, including modal
      * dialogs opened during startup. Register on the EDT and renew per activation.
      * Rootless clearers grant no action authority. Closing during a pending
