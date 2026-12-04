@@ -706,13 +706,13 @@ ctest --test-dir build-tests -C Debug --output-on-failure --timeout 300
 cmake --build build-tests --config Release --parallel 2
 ctest --test-dir build-tests -C Release --output-on-failure --timeout 300
 
-cmake -S tests/fixtures/native_abi_v1 -B build-native-abi -A x64 -DTITAN_AUTO_UPLOAD_DLL=OFF -DTITAN_AUTO_PUBLISH_DLL=OFF
-cmake --build build-native-abi --config Release --parallel 2
-ctest --test-dir build-native-abi -C Release --output-on-failure
+cmake -S tests/fixtures/native_abi_v1 -B build-scratch/native-abi -A x64 -DTITAN_AUTO_UPLOAD_DLL=OFF -DTITAN_AUTO_PUBLISH_DLL=OFF
+cmake --build build-scratch/native-abi --config Release --parallel 2
+ctest --test-dir build-scratch/native-abi -C Release --output-on-failure
 
-cmake -S tests/fixtures/html_ui_contracts -B build-html-contracts -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DTITAN_AUTO_UPLOAD_DLL=OFF -DTITAN_AUTO_PUBLISH_DLL=OFF
-cmake --build build-html-contracts --config Release --parallel 2
-ctest --test-dir build-html-contracts -C Release --output-on-failure
+cmake -S tests/fixtures/html_ui_contracts -B build-scratch/html-contracts -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DTITAN_AUTO_UPLOAD_DLL=OFF -DTITAN_AUTO_PUBLISH_DLL=OFF
+cmake --build build-scratch/html-contracts --config Release --parallel 2
+ctest --test-dir build-scratch/html-contracts -C Release --output-on-failure
 
 npm.cmd run typecheck
 node tests/html_ui_js_tests.cjs
@@ -750,13 +750,13 @@ SDK version (the quoted dotted property is important in PowerShell):
 The isolated real-renderer suite avoids private walker dependencies:
 
 ```powershell
-cmake -S html_ui -B build-html-host -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_MANIFEST_DIR=$PWD/tests/fixtures/html_ui_contracts" -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DTITAN_ULTRALIGHT_SDK_ROOT=$PWD/build-html-deps/sdk" -DTITAN_HTML_UI_TESTS=ON -DTITAN_AUTO_UPLOAD_DLL=OFF -DTITAN_AUTO_PUBLISH_DLL=OFF
-cmake --build build-html-host --config Debug --parallel 2
-ctest --test-dir build-html-host -C Debug --output-on-failure
-cmake --build build-html-host --config Release --parallel 2
-ctest --test-dir build-html-host -C Release --output-on-failure
-./build-html-host/Release/html_ui_host_smoke.exe ./build-html-host/runtime/Release soak 3600
-./build-html-host/Release/html_ui_host_smoke.exe ./build-html-host/runtime/Release soak-repeat
+cmake -S html_ui -B build-scratch/html-host -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_MANIFEST_DIR=$PWD/tests/fixtures/html_ui_contracts" -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DTITAN_ULTRALIGHT_SDK_ROOT=$PWD/build-html-deps/sdk" -DTITAN_HTML_UI_TESTS=ON -DTITAN_AUTO_UPLOAD_DLL=OFF -DTITAN_AUTO_PUBLISH_DLL=OFF
+cmake --build build-scratch/html-host --config Debug --parallel 2
+ctest --test-dir build-scratch/html-host -C Debug --output-on-failure
+cmake --build build-scratch/html-host --config Release --parallel 2
+ctest --test-dir build-scratch/html-host -C Release --output-on-failure
+./build-scratch/html-host/Release/html_ui_host_smoke.exe ./build-scratch/html-host/runtime/Release soak 3600
+./build-scratch/html-host/Release/html_ui_host_smoke.exe ./build-scratch/html-host/runtime/Release soak-repeat
 ```
 
 For the Mac backend, use the Release `html_ui_host_smoke.exe` from this separate

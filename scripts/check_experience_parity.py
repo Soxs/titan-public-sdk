@@ -19,7 +19,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-jar", type=Path, required=True, help="Original runelite-api 1.13.6 JAR")
     parser.add_argument("--java-home", type=Path, help="JDK 11+ containing bin/java and bin/javac")
-    parser.add_argument("--output", type=Path, default=ROOT / "build-runelite-integration" / "experience-audit")
+    parser.add_argument("--output", type=Path, default=ROOT / "build-scratch" / "experience-audit")
     args = parser.parse_args()
     sdk = ROOT if (ROOT / "titan/experience.h").is_file() else ROOT / "shared"
     jar = args.api_jar.resolve(strict=True)

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "detail/account_profiles_credentials.h"
+#include "detail/account_profiles_activation.h"
 #include "plugins.h"
 
 #include <cstddef>
@@ -25,7 +26,6 @@ inline constexpr std::uint32_t kSelectionApiVersion = 1;
 inline constexpr std::size_t kProfileIdCapacity = 64;
 inline constexpr std::size_t kProfileLabelCapacity = 128;
 inline constexpr std::size_t kProxyLabelCapacity = 128;
-inline constexpr std::size_t kActivationMessageCapacity = 192;
 
 enum class VaultState : std::uint32_t {
     Missing = 0,
@@ -46,32 +46,6 @@ enum ProfileReadiness : std::uint32_t {
     CredentialsPresent = 1u << 0,
     ProxyResolved       = 1u << 1,
     LoginSupported      = 1u << 2,
-};
-
-enum class ActivationPhase : std::uint32_t {
-    Pending = 0,
-    CredentialsApplied,
-    Submitted,
-    Succeeded,
-    Failed,
-    Cancelled,
-};
-
-/// Sanitized terminal result. `None` is used while an operation is pending.
-enum class ActivationResult : std::uint32_t {
-    None = 0,
-    Succeeded,
-    VaultLocked,
-    ProfileMissing,
-    RevisionChanged,
-    MissingProxy,
-    ProxyFailed,
-    CredentialsRejectedOrExpired,
-    Requires2FA,
-    RequiresUserAction,
-    Unsupported,
-    TimedOut,
-    Cancelled,
 };
 
 struct Status {

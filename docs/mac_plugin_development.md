@@ -37,7 +37,7 @@ The local dev plugin's version is `0.2.3`; a composite build selects this
 checkout's implementation instead of published tooling. The kit derives its
 SDK, RuneLite and authorization versions from `shared/java/gradle.properties`,
 currently `0.2.25`, and records the pins in `authoring-manifest.json`. These are
-candidate compile dependencies until the matching SDK publication completes:
+the compile dependency pins:
 
 ```properties
 titanSdkVersion=0.2.25
@@ -45,7 +45,9 @@ titanRuneliteVersion=0.2.25
 titanAuthorizationVersion=0.2.25
 ```
 
-Do not mistake a successful source build for Maven publication. The old
+SDK `0.2.25` and Gradle tooling `0.2.3` were published and verified during the
+current qualification. Future versions still require separate Maven publication;
+a successful source build does not publish them. The old
 `1.13.6-titan.*` RuneLite versions are retired by the SDK publication workflow;
 new kits must not retain those pins. Maintainers can validate a kit against a
 local Maven staging directory with `-PtitanMavenRepositoryUrl=file:///path/to/maven`
@@ -148,13 +150,23 @@ once before staging. It does not copy assets or remove other plugins.
 directory if you need to place author-owned assets alongside the script. A Mac
 `~/.titanclient/plugins` directory is not the Windows game's user directory.
 
-After rebuilding, stage the script again and click **Reload scripts** in the DEV
-tab of the matching new controller. Older released controllers exposed that
-action only after a script fault; reopen the DEV game if it is absent. The action
+After rebuilding, stage the script again, select its DEV tab, and choose
+**Reload > Reload scripts (this tab)** in the top toolbar (controller 0.1.50+).
+The menu shares the existing toolbar row; it does not add a banner above the
+game or move the sidebar. Controller 0.1.49 has a separate **Reload scripts**
+banner above the game. Earlier controllers either exposed the action only after
+a script fault or could leave it behind the game; reopen the DEV game after
+staging if the control is unavailable. The action
 resets that tab's QuickJS runtime and rescans its scripts, including
 other loaded scripts in the tab. It does not reset native or Java plugins. There
 is no JavaScript manifest or CLI hot-reload action. Keep the same plugin ID so
 saved configuration remains associated with the plugin.
+
+**Reload store plugins** checks for SDN updates independently of local script
+reload. **Reload scripts (all tabs)** is a separate recovery action offered when
+a script fault is present; it resets scripts in every eligible tab. Java and
+native development plugins retain their individual reload controls in the
+plugin list.
 
 ## Validation scope
 
@@ -162,7 +174,24 @@ The current tooling checks cover production and development memory profiles,
 stale legacy profiles, typed app metadata, active-release selection and
 standalone ZIP extraction. The extracted Python staging helper must work without
 the private checkout or `PYTHONPATH`, including complete edit/restage replacement.
-These changes update authoring tools, not the installed app, Wine, JVM or DLLs.
+The `0.2.3` tooling update itself changes authoring tools. Live qualification
+also required the native client and controller fixes in `0.1.49`: Wine hook
+startup, deferred project launch, and an accessible script reload control.
+Those binaries update through the existing launcher; they require no new DMG,
+Wine runtime or JVM. See the [native qualification notes](../macos/DEVELOPMENT.md#thread-creation-during-hook-installation).
+
+On 2026-11-30, the extracted 0.2.3 Java starter's native Mac Gradle
+`runViaTitan` cold-started the private development app and opened its DEV game
+automatically. After editing the sample, `reloadViaTitan` loaded and enabled
+the next immutable JAR generation in the same game process. The controller's
+game placement remained stable throughout. This used the candidate 0.1.49
+Debug controller and Release client in the existing development memory profile;
+it does not establish publication or qualification of a new production package.
+The user exercised both visible reload controls, and the game log confirmed the
+JavaScript runtime reloaded the existing script generation. The final
+edit/restage/reload check for the next JavaScript generation was interrupted
+when the Mac lost power. That edited generation and the final normal-quit
+cleanup remain unverified; they are not counted as passing checks.
 
 The following records describe the earlier 0.2.2 tooling and build-18 work;
 they are not evidence that a new candidate's live game reload passed.

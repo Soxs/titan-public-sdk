@@ -17,7 +17,7 @@ def main() -> None:
     parser.add_argument("--client-jar", type=Path, required=True, help="Original client 1.13.6 JAR")
     parser.add_argument("--dependencies", type=Path, required=True, help="Local pinned dependency directory")
     parser.add_argument("--java-home", type=Path)
-    parser.add_argument("--output", type=Path, default=ROOT / "build-runelite-integration/game-text-audit")
+    parser.add_argument("--output", type=Path, default=ROOT / "build-scratch" / "game-text-audit")
     args = parser.parse_args()
     sdk = ROOT if (ROOT / "titan/text.h").is_file() else ROOT / "shared"
     client = args.client_jar.resolve(strict=True)
