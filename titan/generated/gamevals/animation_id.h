@@ -14566,7 +14566,6 @@ struct AnimationID final {
     static constexpr int32_t NPC_BORK_14_CYCLE_STUN_SPOTANIM01 = 14563;
     static constexpr int32_t NPC_SMORK_CANNON_ATTACK_SPOTANIM01 = 14564;
     static constexpr int32_t NPC_SMORK_BIG_CANNON_ATTACK_SPOTANIM01 = 14565;
-    static constexpr int32_t NPC_SMORK_BIG_CANNON_ATTACK_FLASH_SPOTANIM01 = 14566;
     static constexpr int32_t NPC_SMORK_NAPALM_ATTACK_PROJANIM01 = 14567;
     static constexpr int32_t NPC_SMORK_NAPALM_SPLAT_SPOTANIM01 = 14568;
     static constexpr int32_t NPC_SMORK_NAPALM_DESPAWN_SPOTANIM01 = 14569;

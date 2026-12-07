@@ -7,9 +7,9 @@
 
 namespace titan::gamevals::manifest {
 
-inline constexpr std::string_view exportedAt = "2026-11-29T16:32:44.141051900Z";
+inline constexpr std::string_view exportedAt = "2026-12-06T21:41:31.329790500Z";
 inline constexpr uint32_t catalogCount = 13;
-inline constexpr uint32_t entryCount = 172187;
+inline constexpr uint32_t entryCount = 172185;
 
 inline constexpr bool ItemIDAvailable = true;
 inline constexpr std::string_view ItemIDNativeCatalog = "objtypes";

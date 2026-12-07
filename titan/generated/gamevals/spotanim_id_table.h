@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 4479> kSpotanimIDEntries = {{
+inline constexpr std::array<Entry, 4478> kSpotanimIDEntries = {{
     {0, "SOUL_WARS_IMMUNE", "soul_wars_immune", "spottypes"},
     {1, "FIREBREATH_ATTACK", "firebreath_attack", "spottypes"},
     {2, "OSB8_SKILLCAPE_BANANA_SPOTANIM", "osb8_skillcape_banana_spotanim", "spottypes"},
@@ -4051,7 +4051,6 @@ inline constexpr std::array<Entry, 4479> kSpotanimIDEntries = {{
     {4041, "VFX_BORK_14_CYCLE_STUN_SPOTANIM01", "vfx_bork_14_cycle_stun_spotanim01", "spottypes"},
     {4042, "VFX_SMORK_CANNON_ATTACK_SPOTANIM01", "vfx_smork_cannon_attack_spotanim01", "spottypes"},
     {4043, "VFX_SMORK_BIG_CANNON_ATTACK_SPOTANIM01", "vfx_smork_big_cannon_attack_spotanim01", "spottypes"},
-    {4044, "VFX_SMORK_BIG_CANNON_ATTACK_FLASH_SPOTANIM01", "vfx_smork_big_cannon_attack_flash_spotanim01", "spottypes"},
     {4045, "VFX_SMORK_NAPALM_FIRE_PROJANIM01", "vfx_smork_napalm_fire_projanim01", "spottypes"},
     {4046, "VFX_SMORK_NAPALM_FIRE_SPOTANIM01", "vfx_smork_napalm_fire_spotanim01", "spottypes"},
     {4047, "VFX_SMORK_NAPALM_SPLAT_SPOTANIM01", "vfx_smork_napalm_splat_spotanim01", "spottypes"},

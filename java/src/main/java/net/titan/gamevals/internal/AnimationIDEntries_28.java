@@ -240,7 +240,6 @@ final class AnimationIDEntries_28 {
             new GamevalEntry(14563, "NPC_BORK_14_CYCLE_STUN_SPOTANIM01", "npc_bork_14_cycle_stun_spotanim01", "seqtypes"),
             new GamevalEntry(14564, "NPC_SMORK_CANNON_ATTACK_SPOTANIM01", "npc_smork_cannon_attack_spotanim01", "seqtypes"),
             new GamevalEntry(14565, "NPC_SMORK_BIG_CANNON_ATTACK_SPOTANIM01", "npc_smork_big_cannon_attack_spotanim01", "seqtypes"),
-            new GamevalEntry(14566, "NPC_SMORK_BIG_CANNON_ATTACK_FLASH_SPOTANIM01", "npc_smork_big_cannon_attack_flash_spotanim01", "seqtypes"),
             new GamevalEntry(14567, "NPC_SMORK_NAPALM_ATTACK_PROJANIM01", "npc_smork_napalm_attack_projanim01", "seqtypes"),
             new GamevalEntry(14568, "NPC_SMORK_NAPALM_SPLAT_SPOTANIM01", "npc_smork_napalm_splat_spotanim01", "seqtypes"),
             new GamevalEntry(14569, "NPC_SMORK_NAPALM_DESPAWN_SPOTANIM01", "npc_smork_napalm_despawn_spotanim01", "seqtypes"),

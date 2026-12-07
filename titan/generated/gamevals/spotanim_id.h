@@ -4056,7 +4056,6 @@ struct SpotanimID final {
     static constexpr int32_t VFX_BORK_14_CYCLE_STUN_SPOTANIM01 = 4041;
     static constexpr int32_t VFX_SMORK_CANNON_ATTACK_SPOTANIM01 = 4042;
     static constexpr int32_t VFX_SMORK_BIG_CANNON_ATTACK_SPOTANIM01 = 4043;
-    static constexpr int32_t VFX_SMORK_BIG_CANNON_ATTACK_FLASH_SPOTANIM01 = 4044;
     static constexpr int32_t VFX_SMORK_NAPALM_FIRE_PROJANIM01 = 4045;
     static constexpr int32_t VFX_SMORK_NAPALM_FIRE_SPOTANIM01 = 4046;
     static constexpr int32_t VFX_SMORK_NAPALM_SPLAT_SPOTANIM01 = 4047;

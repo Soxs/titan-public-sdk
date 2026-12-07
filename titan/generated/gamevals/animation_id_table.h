@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 15283> kAnimationIDEntries = {{
+inline constexpr std::array<Entry, 15282> kAnimationIDEntries = {{
     {0, "SWARM_WALK", "swarm_walk", "seqtypes"},
     {1, "SWARM_ATTACK", "swarm_attack", "seqtypes"},
     {2, "SWARM_BLOCK", "swarm_block", "seqtypes"},
@@ -14561,7 +14561,6 @@ inline constexpr std::array<Entry, 15283> kAnimationIDEntries = {{
     {14563, "NPC_BORK_14_CYCLE_STUN_SPOTANIM01", "npc_bork_14_cycle_stun_spotanim01", "seqtypes"},
     {14564, "NPC_SMORK_CANNON_ATTACK_SPOTANIM01", "npc_smork_cannon_attack_spotanim01", "seqtypes"},
     {14565, "NPC_SMORK_BIG_CANNON_ATTACK_SPOTANIM01", "npc_smork_big_cannon_attack_spotanim01", "seqtypes"},
-    {14566, "NPC_SMORK_BIG_CANNON_ATTACK_FLASH_SPOTANIM01", "npc_smork_big_cannon_attack_flash_spotanim01", "seqtypes"},
     {14567, "NPC_SMORK_NAPALM_ATTACK_PROJANIM01", "npc_smork_napalm_attack_projanim01", "seqtypes"},
     {14568, "NPC_SMORK_NAPALM_SPLAT_SPOTANIM01", "npc_smork_napalm_splat_spotanim01", "seqtypes"},
     {14569, "NPC_SMORK_NAPALM_DESPAWN_SPOTANIM01", "npc_smork_napalm_despawn_spotanim01", "seqtypes"},
