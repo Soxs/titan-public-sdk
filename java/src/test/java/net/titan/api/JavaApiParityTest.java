@@ -74,6 +74,7 @@ class JavaApiParityTest {
         Magic.SpellInfo varrock = Magic.info(Magic.Standard.VARROCK_TELEPORT);
         assertEquals("VARROCK_TELEPORT", varrock.name());
         assertEquals(25, varrock.level());
+        assertEquals(33, Magic.info(Magic.Standard.TELEKINETIC_GRAB).level());
         assertEquals(InterfaceID.MagicSpellbook.VARROCK_TELEPORT, varrock.widget());
         assertEquals(Magic.SpellBook.STANDARD, varrock.book());
 

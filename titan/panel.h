@@ -10,6 +10,7 @@
 
 #include "detail/abi.h"
 #include "detail/host.h"
+#include "detail/utf8.h"
 
 #include <atomic>
 #include <cstdint>
@@ -54,6 +55,19 @@ inline PanelInputFlags operator&(PanelInputFlags a, PanelInputFlags b) {
     return static_cast<PanelInputFlags>(
         static_cast<int32_t>(a) & static_cast<int32_t>(b));
 }
+
+/// What a `Panel::row` shows besides its title. Every part is optional.
+struct PanelRow {
+    std::string subtitle;            ///< small muted line under the title
+    std::string icon;                ///< icon spec, such as "lucide:user"
+    std::string badge;               ///< short state, such as "Active"
+    PanelTone badgeTone = PanelTone::neutral;
+    std::string button;              ///< label of a button at the right end
+    int32_t buttonAction = -1;       ///< what that button fires
+    bool selected = false;           ///< the one in use: accent rail
+    bool expandable = false;         ///< draws a chevron; you draw the details
+    bool expanded = false;           ///< chevron down
+};
 
 /// Fluent builder for plugin side-panels. Use from Plugin::buildPanel.
 class Panel {
@@ -150,6 +164,16 @@ public:
         el.boolVal = value ? 1 : 0;
         return *this;
     }
+    /// A checkbox with a small line under its label that says what it does.
+    /// SDK 197.
+    Panel& checkbox(const std::string& label, int32_t actionId, bool value,
+                    const std::string& description) {
+        auto& el = pushEl(Type::checkbox, label);
+        el.actionId = actionId;
+        el.boolVal = value ? 1 : 0;
+        copyFixed(el.textSecondary, sizeof(el.textSecondary), description);
+        return *this;
+    }
     Panel& sliderInt(const std::string& label, int32_t actionId,
                      int32_t value, int32_t minValue, int32_t maxValue) {
         auto& el = pushEl(Type::sliderInt, label);
@@ -220,6 +244,54 @@ public:
             joined += items[i];
         }
         copyFixed(el.textSecondary, sizeof(el.textSecondary), joined);
+        return *this;
+    }
+
+    // --- Compact controls (SDK 197) ---
+    /// One clickable line of a list: an icon, a title with a small line under
+    /// it, a state, a button and a chevron. A click fires @p actionId and the
+    /// button fires `options.buttonAction`. For a row that opens, draw its
+    /// details after it yourself while `expanded` is set; `beginCard` around
+    /// both keeps them together. The parts share 128 bytes and the subtitle is
+    /// the one that gets cut.
+    Panel& row(const std::string& title, int32_t actionId, const PanelRow& options = {}) {
+        auto& el = pushEl(Type::row, title);
+        el.actionId = actionId;
+        el.intVal = options.button.empty() ? -1 : options.buttonAction;
+        el.intVal2 = (options.selected ? TitanNativeRecords::kPanelRowSelected : 0) |
+                     (options.expandable || options.expanded
+                          ? TitanNativeRecords::kPanelRowExpandable : 0) |
+                     (options.expanded ? TitanNativeRecords::kPanelRowExpanded : 0);
+        el.intVal3 = static_cast<int32_t>(options.badgeTone) + 1;
+        copyFixed(el.textSecondary, sizeof(el.textSecondary),
+                  oneLine(options.icon) + '\n' + oneLine(options.badge) + '\n' +
+                      oneLine(options.button) + '\n' + oneLine(options.subtitle));
+        return *this;
+    }
+    /// Square button with only an icon (`lucide:plus`). @p name says what it
+    /// does and is shown on hover, so no `tooltip()` is needed.
+    Panel& iconButton(const std::string& icon, const std::string& name, int32_t actionId,
+                      PanelButtonStyle style = PanelButtonStyle::ghost) {
+        auto& el = pushEl(Type::iconButton, name);
+        el.actionId = actionId;
+        el.intVal3 = static_cast<int32_t>(style);
+        copyFixed(el.textSecondary, sizeof(el.textSecondary), icon);
+        return *this;
+    }
+    /// A choice between two to four short options, all in view. Takes and
+    /// fires the same values as `combo`.
+    Panel& segmented(const std::string& label, int32_t actionId,
+                     const std::vector<std::string>& items, int32_t selectedIndex) {
+        combo(label, actionId, items, selectedIndex);
+        elements_.back().type = Type::segmented;
+        return *this;
+    }
+    /// Search field with @p hint shown while it is empty. Unlike `inputText`
+    /// it fires on every change, with the text as a string.
+    Panel& search(const std::string& hint, int32_t actionId, const std::string& value) {
+        auto& el = pushEl(Type::search, hint);
+        el.actionId = actionId;
+        copyFixed(el.textSecondary, sizeof(el.textSecondary), value);
         return *this;
     }
 
@@ -369,12 +441,13 @@ private:
         return elements_.back();
     }
 
+    static std::string oneLine(std::string s) {
+        for (char& ch : s) if (ch == '\n' || ch == '\r') ch = ' ';
+        return s;
+    }
+
     static void copyFixed(char* dst, size_t dstSize, const std::string& src) {
-        if (!dst || dstSize == 0) return;
-        dst[0] = '\0';
-        const size_t n = (std::min)(src.size(), dstSize - 1);
-        std::memcpy(dst, src.data(), n);
-        dst[n] = '\0';
+        titan::detail::copyUtf8(dst, dstSize, src);
     }
 
     std::vector<TitanNativeRecords::PanelElement> elements_;

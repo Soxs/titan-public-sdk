@@ -269,6 +269,15 @@ enum class PanelElementType : uint8_t {
     endDisabled      = 114,
     helpMarker       = 115,
     badge            = 116,
+    row              = 117,
+    iconButton       = 118,
+    segmented        = 119,
+    search           = 120,
+};
+enum PanelRowFlag : int32_t {
+    kPanelRowSelected   = 1 << 0,
+    kPanelRowExpandable = 1 << 1,
+    kPanelRowExpanded   = 1 << 2,
 };
 enum PanelChildFlag : int32_t {
     kPanelChildBorder      = 1 << 0,

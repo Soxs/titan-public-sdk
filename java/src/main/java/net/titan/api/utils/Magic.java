@@ -424,7 +424,7 @@ public final class Magic {
             case LVL_5_ENCHANT: return spellInfo("LVL_5_ENCHANT", 68, InterfaceID.MagicSpellbook.ENCHANT_5, SpellBook.STANDARD, true, 0);
             case LVL_6_ENCHANT: return spellInfo("LVL_6_ENCHANT", 87, InterfaceID.MagicSpellbook.ENCHANT_6, SpellBook.STANDARD, true, 0);
             case LVL_7_ENCHANT: return spellInfo("LVL_7_ENCHANT", 93, InterfaceID.MagicSpellbook.ENCHANT_7, SpellBook.STANDARD, true, 0);
-            case TELEKINETIC_GRAB: return spellInfo("TELEKINETIC_GRAB", 31, InterfaceID.MagicSpellbook.TELEGRAB, SpellBook.STANDARD, false, 0);
+            case TELEKINETIC_GRAB: return spellInfo("TELEKINETIC_GRAB", 33, InterfaceID.MagicSpellbook.TELEGRAB, SpellBook.STANDARD, false, 0);
             default: return empty();
         }
     }

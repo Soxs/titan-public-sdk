@@ -14310,8 +14310,8 @@ struct InterfaceID final {
         static constexpr int32_t DEFAULT_BUILD_MODE_ON = 24248331;
         static constexpr int32_t DEFAULT_BUILD_MODE_OFF = 24248332;
         static constexpr int32_t COM_13 = 24248333;
-        static constexpr int32_t DOORS_CLOSED = 24248334;
-        static constexpr int32_t ICON_DOORS_CLOSED = 24248335;
+        static constexpr int32_t ICON_DOORS_CLOSED = 24248334;
+        static constexpr int32_t DOORS_CLOSED = 24248335;
         static constexpr int32_t ICON_DOORS_OPEN = 24248336;
         static constexpr int32_t DOORS_OPEN = 24248337;
         static constexpr int32_t ICON_DOORS_NONE = 24248338;
@@ -20070,20 +20070,20 @@ struct InterfaceID final {
         static constexpr int32_t FRAME = 36569091;
         static constexpr int32_t CONTENTS = 36569092;
         static constexpr int32_t INFO = 36569093;
-        static constexpr int32_t HEADER = 36569094;
-        static constexpr int32_t NAME = 36569095;
-        static constexpr int32_t NAME_HIGHLIGHT = 36569096;
-        static constexpr int32_t BOX_MIDDLE = 36569097;
-        static constexpr int32_t BOX_LEFT = 36569098;
-        static constexpr int32_t BOX_RIGHT = 36569099;
-        static constexpr int32_t NAME_TEXT = 36569100;
-        static constexpr int32_t STATUS = 36569101;
-        static constexpr int32_t SUGGESTIONS = 36569102;
-        static constexpr int32_t SUGGESTION1 = 36569103;
-        static constexpr int32_t SUGGESTION2 = 36569104;
-        static constexpr int32_t SUGGESTION3 = 36569105;
-        static constexpr int32_t LOOK_UP_NAME = 36569106;
-        static constexpr int32_t SET_NAME = 36569107;
+        static constexpr int32_t NAME = 36569094;
+        static constexpr int32_t NAME_HIGHLIGHT = 36569095;
+        static constexpr int32_t BOX_MIDDLE = 36569096;
+        static constexpr int32_t BOX_LEFT = 36569097;
+        static constexpr int32_t BOX_RIGHT = 36569098;
+        static constexpr int32_t NAME_TEXT = 36569099;
+        static constexpr int32_t STATUS = 36569100;
+        static constexpr int32_t SUGGESTIONS = 36569101;
+        static constexpr int32_t SUGGESTION1 = 36569102;
+        static constexpr int32_t SUGGESTION2 = 36569103;
+        static constexpr int32_t SUGGESTION3 = 36569104;
+        static constexpr int32_t LOOK_UP_NAME = 36569105;
+        static constexpr int32_t SET_NAME = 36569106;
+        static constexpr int32_t HEADER = 36569107;
     };
 
     struct PatternCards final {

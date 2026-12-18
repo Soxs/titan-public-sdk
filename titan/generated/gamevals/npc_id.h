@@ -17014,6 +17014,7 @@ struct NpcID final {
     static constexpr int32_t PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MELEE_THAN_RANGED = 17001;
     static constexpr int32_t PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_RANGED_THAN_MAGIC = 17002;
     static constexpr int32_t PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MAGIC_THAN_RANGED = 17003;
+    static constexpr int32_t TFA_SMORK_BASE = 17004;
 
     template <typename Self = NpcID>
     static constexpr std::span<const Entry> entries() {

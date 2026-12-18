@@ -722,21 +722,32 @@ inline std::vector<WorldPoint> reachableTilesWithinCost(int32_t n) {
 // Area tests (engine for the entity sugar)
 // ---------------------------------------------------------------------------
 
-/// Reachable cardinal-adjacent tiles of the area's footprint (where you stand
-/// to interact or melee).
-inline std::vector<WorldPoint> reachableAdjacentTiles(const WorldArea& area) {
-    const auto map = getReachabilityMap();
+/// Cardinal interaction tiles in the loaded scene. Checks collision and walls
+/// at the footprint only. Callers must verify the route to each candidate.
+inline std::vector<WorldPoint> interactionTiles(const WorldArea& area) {
     const auto scene = detail::currentScene();
+    if (!scene->valid || area.plane < 0 || area.plane > 3) return {};
     std::unordered_set<uint64_t> seen;
     std::vector<WorldPoint> out;
     for (const auto& t : detail::areaTiles(area)) {
         for (const auto& d : detail::kCardinals) {
             const WorldPoint adj = detail::point(t.x + d[0], t.y + d[1], t.z);
             if (detail::areaContains(area, adj) || !seen.insert(detail::tileKey(adj)).second) continue;
-            if (scene->walkable(t, adj, false) && map->reachable(adj)) out.push_back(adj);
+            if (scene->walkable(t, adj, false)) out.push_back(adj);
         }
     }
     return out;
+}
+
+/// Reachable cardinal-adjacent tiles of the area's footprint (where you stand
+/// to interact or melee).
+inline std::vector<WorldPoint> reachableAdjacentTiles(const WorldArea& area) {
+    const auto map = getReachabilityMap();
+    auto tiles = interactionTiles(area);
+    tiles.erase(std::remove_if(tiles.begin(), tiles.end(), [&](const WorldPoint& tile) {
+        return !map->reachable(tile);
+    }), tiles.end());
+    return tiles;
 }
 
 /// Can the player reach a tile cardinally adjacent to the area (interact or melee).

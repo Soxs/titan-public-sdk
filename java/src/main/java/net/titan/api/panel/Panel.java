@@ -144,6 +144,15 @@ public final class Panel {
         return this;
     }
 
+    /// A checkbox with a small line under its label that says what it does. SDK 197.
+    public Panel checkbox(String label, int actionId, boolean value, String description) {
+        PanelElement el = push(PanelElementType.CHECKBOX, label);
+        el.actionId = actionId;
+        el.boolVal = value;
+        el.textSecondary = description == null ? "" : description;
+        return this;
+    }
+
     public Panel sliderInt(String label, int actionId, int value, int minValue, int maxValue) {
         PanelElement el = push(PanelElementType.SLIDER_INT, label);
         el.actionId = actionId;
@@ -201,6 +210,58 @@ public final class Panel {
         el.actionId = actionId;
         el.intVal = selectedIndex;
         el.textSecondary = items == null ? "" : String.join("\n", items);
+        return this;
+    }
+
+    // --- Compact controls (SDK 197) ---
+    /// One clickable line of a list. See {@link PanelRow}.
+    public Panel row(String title, int actionId) { return row(title, actionId, new PanelRow()); }
+
+    /// A click on the line fires {@code actionId}; its button, if it has one,
+    /// fires the action given with it. For a row that opens, draw its details
+    /// after it yourself while it is expanded. The parts share 128 bytes and
+    /// the subtitle is the one that gets cut.
+    public Panel row(String title, int actionId, PanelRow options) {
+        PanelRow o = options == null ? new PanelRow() : options;
+        PanelElement el = push(PanelElementType.ROW, title);
+        el.actionId = actionId;
+        el.intVal = o.button.isEmpty() ? -1 : o.buttonAction;
+        el.intVal2 = o.flags();
+        el.intVal3 = o.badgeTone.protocolId() + 1;
+        el.textSecondary = String.join("\n", o.icon, o.badge, o.button, o.subtitle);
+        return this;
+    }
+
+    /// Square button with only an icon ({@code lucide:plus}). {@code name}
+    /// says what it does and is shown on hover.
+    public Panel iconButton(String icon, String name, int actionId) {
+        return iconButton(icon, name, actionId, PanelButtonStyle.GHOST);
+    }
+
+    public Panel iconButton(String icon, String name, int actionId, PanelButtonStyle style) {
+        PanelElement el = push(PanelElementType.ICON_BUTTON, name);
+        el.actionId = actionId;
+        el.intVal3 = (style == null ? PanelButtonStyle.GHOST : style).protocolId();
+        el.textSecondary = icon == null ? "" : icon;
+        return this;
+    }
+
+    /// A choice between two to four short options, all in view. Takes and
+    /// fires the same values as {@link #combo}.
+    public Panel segmented(String label, int actionId, java.util.List<String> items, int selectedIndex) {
+        PanelElement el = push(PanelElementType.SEGMENTED, label);
+        el.actionId = actionId;
+        el.intVal = selectedIndex;
+        el.textSecondary = items == null ? "" : String.join("\n", items);
+        return this;
+    }
+
+    /// Search field with {@code hint} shown while it is empty. Fires on every
+    /// change, with the text as a string.
+    public Panel search(String hint, int actionId, String value) {
+        PanelElement el = push(PanelElementType.SEARCH, hint);
+        el.actionId = actionId;
+        el.textSecondary = value == null ? "" : value;
         return this;
     }
 

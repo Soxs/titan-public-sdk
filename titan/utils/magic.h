@@ -356,7 +356,7 @@ inline constexpr SpellInfo info(Standard spell) {
         case Standard::LVL_5_ENCHANT: return {"LVL_5_ENCHANT", 68, gamevals::InterfaceID::MagicSpellbook::ENCHANT_5, SpellBook::Standard, true, 0};
         case Standard::LVL_6_ENCHANT: return {"LVL_6_ENCHANT", 87, gamevals::InterfaceID::MagicSpellbook::ENCHANT_6, SpellBook::Standard, true, 0};
         case Standard::LVL_7_ENCHANT: return {"LVL_7_ENCHANT", 93, gamevals::InterfaceID::MagicSpellbook::ENCHANT_7, SpellBook::Standard, true, 0};
-        case Standard::TELEKINETIC_GRAB: return {"TELEKINETIC_GRAB", 31, gamevals::InterfaceID::MagicSpellbook::TELEGRAB, SpellBook::Standard, false, 0};
+        case Standard::TELEKINETIC_GRAB: return {"TELEKINETIC_GRAB", 33, gamevals::InterfaceID::MagicSpellbook::TELEGRAB, SpellBook::Standard, false, 0};
     }
     return {"", 0, 0u, SpellBook::Standard, false, 0};
 }

@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 17002> kNpcIDEntries = {{
+inline constexpr std::array<Entry, 17003> kNpcIDEntries = {{
     {0, "FARMING_TOOLS_LEPRECHAUN", "Tool Leprechaun", "npctypes"},
     {1, "MOLANISK", "Molanisk", "npctypes"},
     {2, "SLAYER_ABBERANT_SPECTRE_1", "Aberrant spectre", "npctypes"},
@@ -17009,6 +17009,7 @@ inline constexpr std::array<Entry, 17002> kNpcIDEntries = {{
     {17001, "PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MELEE_THAN_RANGED", "Kasper", "npctypes"},
     {17002, "PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_RANGED_THAN_MAGIC", "Kasper", "npctypes"},
     {17003, "PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MAGIC_THAN_RANGED", "Kasper", "npctypes"},
+    {17004, "TFA_SMORK_BASE", "tfa_smork_base", "npctypes"},
 }};
 
 template <>

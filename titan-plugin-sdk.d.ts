@@ -1343,6 +1343,16 @@ interface Item {
     interact(action: string): boolean;
 
     /**
+     * Click this item in the open bank's own copy of the backpack, by a label
+     * in the menu shown there, such as "Wield", "Eat", "Deposit-All" or an
+     * item's own option (ignoring case), or by option number: `CC_OP` counted
+     * from 1, as in the menu entry's identifier. False when the bank is
+     * closed, the slot no longer holds this item or the menu doesn't offer
+     * it. `interact` already finds Wield, Wear, Eat and Drink there by itself.
+     */
+    interactInBank(action: string | number): boolean;
+
+    /**
      * Use this item on another target. Overloaded by the target's
      * runtime shape: inventory items produce the two-packet
      * `WIDGET_TARGET` -> `WIDGET_TARGET_ON_WIDGET` flow (the knife-on-logs
@@ -3304,6 +3314,26 @@ type PanelButtonStyle = number;
 
 type PanelInputFlags = number;
 
+/** What a Panel.row shows besides its title. The parts share 128 bytes; the subtitle is cut first. SDK 197+. */
+interface PanelRow {
+    /** Small muted line under the title. */
+    subtitle?: string;
+    /** Icon spec, such as "lucide:user". */
+    icon?: string;
+    /** Short state, such as "Active". */
+    badge?: string;
+    badgeTone?: PanelTone;
+    /** Label of a button at the right end. */
+    button?: string;
+    buttonAction?: number;
+    /** The one in use: an accent rail down its left side. */
+    selected?: boolean;
+    /** Draws a chevron. You draw the details. */
+    expandable?: boolean;
+    /** Chevron down. */
+    expanded?: boolean;
+}
+
 interface Panel {
     text(s: string): Panel;
     wrapped(s: string): Panel;
@@ -3336,6 +3366,8 @@ interface Panel {
     dangerButton(label: string, actionId: number, width?: number, height?: number): Panel;
     selectable(label: string, actionId: number, selected?: boolean): Panel;
     checkbox(label: string, actionId: number, value: boolean): Panel;
+    /** A checkbox with a small line under its label that says what it does. SDK 197+. */
+    checkbox(label: string, actionId: number, value: boolean, description: string): Panel;
     sliderInt(label: string, actionId: number, value: number, min: number, max: number): Panel;
     sliderFloat(label: string, actionId: number, value: number, min: number, max: number): Panel;
     inputText(label: string, actionId: number, value: string): Panel;
@@ -3349,6 +3381,17 @@ interface Panel {
      * current selection. Fires ctionId with the chosen index when changed.
      */
     combo(label: string, actionId: number, items: string[], selectedIndex: number): Panel;
+    /**
+     * One clickable line of a list. A click fires actionId; its button fires options.buttonAction.
+     * For a row that opens, draw its details after it yourself while it is expanded. SDK 197+.
+     */
+    row(title: string, actionId: number, options?: PanelRow): Panel;
+    /** Square button with only an icon ("lucide:plus"). name is shown on hover. SDK 197+. */
+    iconButton(icon: string, name: string, actionId: number, style?: PanelButtonStyle): Panel;
+    /** A choice between two to four short options, all in view. Same values as combo. SDK 197+. */
+    segmented(label: string, actionId: number, items: string[], selectedIndex: number): Panel;
+    /** Search field that fires on every change, with the text as a string. SDK 197+. */
+    search(hint: string, actionId: number, value: string): Panel;
 
     /**
      * Grey-out and disable everything until the matching endDisabled().

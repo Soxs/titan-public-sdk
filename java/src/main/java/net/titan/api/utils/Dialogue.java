@@ -36,9 +36,11 @@ public final class Dialogue {
         InterfaceID.Messagebox.SAFEZONE,
         InterfaceID.Chatbox.CLOSE_ICON,
         InterfaceID.Chatbox.MES_TEXT,
+        // Game messages put the message in MES_TEXT and the prompt here.
+        InterfaceID.Chatbox.MES_TEXT2,
     };
 
-    // Last native candidate: Objectbox has no fixed continue component, its
+    // Objectbox has no fixed continue component, its
     // prompt is this dynamic child of Objectbox.UNIVERSE.
     private static final int OBJECTBOX_CONTINUE_SLOT = 2;
 
@@ -50,23 +52,25 @@ public final class Dialogue {
     }
 
     /**
-     * Packed id of the active continue prompt, or 0. For Objectbox's prompt,
-     * dynamic child 2 of {@code Objectbox.UNIVERSE}, this is
-     * {@code Objectbox.UNIVERSE}; that prompt is not clickable as a whole
-     * widget, so advance it with {@link #continueDialogue()}.
+     * Packed id of the active continue prompt, or 0. For the prompts of
+     * Objectbox and Graphicbox, which are dynamic children, this is their
+     * {@code UNIVERSE}; those prompts are not clickable as a whole widget,
+     * so advance them with {@link #continueDialogue()}.
      */
     public static int getContinueWidgetPackedId() {
         for (int packedId : CONTINUE_CANDIDATES) {
             Optional<Widget> widget = visible(packedId);
             if (!widget.isPresent()) continue;
             if ((packedId == InterfaceID.Chatbox.CLOSE_ICON ||
-                    packedId == InterfaceID.Chatbox.MES_TEXT) &&
+                    packedId == InterfaceID.Chatbox.MES_TEXT ||
+                    packedId == InterfaceID.Chatbox.MES_TEXT2) &&
                     !containsIgnoreCase(widget.get().text(), CONTINUE_TEXT)) {
                 continue;
             }
             return packedId;
         }
         if (objectboxContinueVisible()) return InterfaceID.Objectbox.UNIVERSE;
+        if (graphicboxContinueVisible()) return InterfaceID.Graphicbox.UNIVERSE;
         return 0;
     }
 
@@ -149,6 +153,15 @@ public final class Dialogue {
         for (Widget child : Titan.client().widgetChildren(InterfaceID.Objectbox.UNIVERSE)) {
             if (slotOf(child) != OBJECTBOX_CONTINUE_SLOT) continue;
             return child.isVisible() && containsIgnoreCase(child.text(), CONTINUE_TEXT);
+        }
+        return false;
+    }
+
+    /** A message with a picture beside it, such as Death's lessons. */
+    private static boolean graphicboxContinueVisible() {
+        if (!visible(InterfaceID.Graphicbox.UNIVERSE).isPresent()) return false;
+        for (Widget child : Titan.client().widgetChildren(InterfaceID.Graphicbox.UNIVERSE)) {
+            if (child.isVisible() && containsIgnoreCase(child.text(), CONTINUE_TEXT)) return true;
         }
         return false;
     }

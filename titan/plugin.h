@@ -1181,7 +1181,6 @@ inline void populatePluginApi(PluginT* concrete, TitanPluginSdk::PluginApi* outA
     outApi->onMenuOpened = &GuardedPluginCallback<&thunkOnMenuOpened>::invoke;
     outApi->onMenuEntryAdded = &GuardedPluginCallback<&thunkOnMenuEntryAdded>::invoke;
     outApi->onKeyEvent = &GuardedPluginCallback<&thunkOnKeyEvent>::invoke;
-    outApi->onScriptFired = &GuardedPluginCallback<&thunkOnScriptFired>::invoke;
     outApi->onVarbitChanged = &GuardedPluginCallback<&thunkOnVarbitChanged>::invoke;
     outApi->onChatMessage = &GuardedPluginCallback<&thunkOnChatMessage>::invoke;
     outApi->onChatMessageWithInsertion = &GuardedPluginCallback<&thunkOnChatMessageWithInsertion>::invoke;
@@ -1200,6 +1199,7 @@ inline void populatePluginApi(PluginT* concrete, TitanPluginSdk::PluginApi* outA
     } else { \
         outApi->name = &GuardedPluginCallback<&thunk>::invoke; \
     }
+    TITAN_REGISTER_OPTIONAL_EVENT(onScriptFired, thunkOnScriptFired)
     TITAN_REGISTER_OPTIONAL_EVENT(onItemContainerChanged, thunkOnItemContainerChanged)
     TITAN_REGISTER_OPTIONAL_EVENT(onHitsplatApplied, thunkOnHitsplatApplied)
     if (outApi->onHitsplatApplied)

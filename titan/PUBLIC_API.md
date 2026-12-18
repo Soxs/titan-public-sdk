@@ -1,4 +1,4 @@
-# Titan Plugin SDK -- public symbol inventory (v194)
+# Titan Plugin SDK -- public symbol inventory (v197)
 
 `Client.lookupWorldEntity(index, expectedParent, expectedEntity)` reads one
 top-level world-entity slot on the game thread in C++, Java and JavaScript.
@@ -219,7 +219,11 @@ it does not run.
 - `integers()`: the interpreter's integer stack. A called script's arguments are on top of it
   before it runs, and a returning script's results. `setInteger` replaces one.
 
-`onScriptFired` stays as it is: every script the game starts, after it has run.
+`onScriptFired` observes every script the game starts, after it has run.
+The native SDK registers this callback only when a plugin overrides it.
+Omit empty overrides. Rebuild existing plugins to drop inherited no-op
+callbacks. Older binaries remain compatible and still request delivery
+while enabled.
 
 Java: `Titan.client().watchScripts(this, before, after)` and a subscriber of
 `net.titan.api.events.ScriptMoment`. JavaScript: `titan.watchScripts(this, {before, after})`
@@ -1532,7 +1536,7 @@ headers below; publishing native contracts does not expose private client IPC.
 | `<titan/account_profiles.h>` | Versioned POD `titan.account_profiles.v1` service contract for sanitized Profiles status/snapshots, unlock-existing, and pollable account activation (SDK 97) |
 | `<titan/inventory_id.h>` | `titan::InventoryID` enum + `inventoryIdName()` helper. Added in SDK 26. |
 | `<titan/setting.h>` | `BoolSetting`, `IntSetting`, `IntInputSetting` (typed number box instead of a slider), `ColorSetting`, `ComboSetting`, `StringSetting`, `ProtectedStringSetting`, `ButtonSetting` (value-less action button; SDK 98), `MatrixRow` + `MatrixSetting` (checkbox grid; SDK 135) |
-| `<titan/panel.h>` | `titan::Panel` (control builders, plus SDK 72 semantic `section`, `status`, styled buttons, password/multiline inputs, and paired collapsibles; SDK 96 layout containers `beginGroup`/`endGroup`, `beginChild`/`endChild`, `beginCard`/`endCard`, and `beginAlign`/`endAlign` with `Panel::Align`; SDK 104 `combo`, `beginDisabled`/`endDisabled` scope, `help` marker, and `badge` pill, plus a renderer fix so slider/combo labels sit above a full-width control), `titan::SidePanel` (per-panel id/title/icon/image + build & action callbacks; registered via `Plugin::panel(...)`). SDK 65+. |
+| `<titan/panel.h>` | `titan::Panel` (control builders, plus SDK 72 semantic `section`, `status`, styled buttons, password/multiline inputs, and paired collapsibles; SDK 96 layout containers `beginGroup`/`endGroup`, `beginChild`/`endChild`, `beginCard`/`endCard`, and `beginAlign`/`endAlign` with `Panel::Align`; SDK 104 `combo`, `beginDisabled`/`endDisabled` scope, `help` marker, and `badge` pill, plus a renderer fix so slider/combo labels sit above a full-width control; SDK 197 compact controls `row` with `titan::PanelRow`, `iconButton`, `segmented`, `search`, and a `checkbox` with a description), `titan::SidePanel` (per-panel id/title/icon/image + build & action callbacks; registered via `Plugin::panel(...)`). SDK 65+. |
 | `<titan/events.h>` | `ScriptEvent`, `VarbitChangedEvent`, `ChatMessageEvent`, `HitsplatAppliedEvent`, `ActorSpotAnimEvent`, `AnimationChangedEvent`, `MenuClickEvent`, `MouseButtonEvent` (SDK 115) |
 | `<titan/gamevals.h>` | Generated native gameval constants under `titan::gamevals::{ItemID,ObjectID,NpcID,InterfaceID,VarbitID,InventoryID,VarPlayerID,VarClientID,DBTableID,DbRowID,QuestID,AnimationID,SpotanimID}` and source-catalog metadata. Added in SDK 87. Since SDK 159 it holds constants only, so it compiles about 10x faster. |
 | `<titan/gamevals_tables.h>` | `<titan/gamevals.h>` plus the entry tables behind `entries()`, `byId`, `QuestID::byQuestId`, and `QuestID::byRowId`. To pay for only one catalog's table, include `<titan/generated/gamevals/<catalog>_table.h>` instead (for example `item_id_table.h`). Without a table header, those calls stop the build with a `static_assert` naming the header to include. SDK 159. |

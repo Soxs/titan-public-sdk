@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 15282> kAnimationIDEntries = {{
+inline constexpr std::array<Entry, 15307> kAnimationIDEntries = {{
     {0, "SWARM_WALK", "swarm_walk", "seqtypes"},
     {1, "SWARM_ATTACK", "swarm_attack", "seqtypes"},
     {2, "SWARM_BLOCK", "swarm_block", "seqtypes"},
@@ -14561,6 +14561,7 @@ inline constexpr std::array<Entry, 15282> kAnimationIDEntries = {{
     {14563, "NPC_BORK_14_CYCLE_STUN_SPOTANIM01", "npc_bork_14_cycle_stun_spotanim01", "seqtypes"},
     {14564, "NPC_SMORK_CANNON_ATTACK_SPOTANIM01", "npc_smork_cannon_attack_spotanim01", "seqtypes"},
     {14565, "NPC_SMORK_BIG_CANNON_ATTACK_SPOTANIM01", "npc_smork_big_cannon_attack_spotanim01", "seqtypes"},
+    {14566, "HUMAN_ZAMORAKSPEAR_READY_FEMALE", "human_zamorakspear_ready_female", "seqtypes"},
     {14567, "NPC_SMORK_NAPALM_ATTACK_PROJANIM01", "npc_smork_napalm_attack_projanim01", "seqtypes"},
     {14568, "NPC_SMORK_NAPALM_SPLAT_SPOTANIM01", "npc_smork_napalm_splat_spotanim01", "seqtypes"},
     {14569, "NPC_SMORK_NAPALM_DESPAWN_SPOTANIM01", "npc_smork_napalm_despawn_spotanim01", "seqtypes"},
@@ -15289,6 +15290,30 @@ inline constexpr std::array<Entry, 15282> kAnimationIDEntries = {{
     {15292, "NPC_RAEUN_DEFEND", "npc_raeun_defend", "seqtypes"},
     {15293, "NPC_RAEUN_TELEPORT", "npc_raeun_teleport", "seqtypes"},
     {15294, "NPC_RAUEN_ROBE_TEST", "npc_rauen_robe_test", "seqtypes"},
+    {15295, "HUMAN_ZAMORAKSPEAR_TURNONSPOT_FEMALE", "human_zamorakspear_turnonspot_female", "seqtypes"},
+    {15296, "HUMAN_ZAMORAKSPEAR_WALK_F_FEMALE", "human_zamorakspear_walk_f_female", "seqtypes"},
+    {15297, "HUMAN_ZAMORAKSPEAR_WALK_B_FEMALE", "human_zamorakspear_walk_b_female", "seqtypes"},
+    {15298, "HUMAN_ZAMORAKSPEAR_WALKRIGHT_FEMALE", "human_zamorakspear_walkright_female", "seqtypes"},
+    {15299, "HUMAN_ZAMORAKSPEAR_WALKLEFT_FEMALE", "human_zamorakspear_walkleft_female", "seqtypes"},
+    {15300, "HUMAN_ZAMORAKSPEAR_RUN_FEMALE", "human_zamorakspear_run_female", "seqtypes"},
+    {15301, "HUMAN_ZAMORAKSPEAR_BLOCK_FEMALE", "human_zamorakspear_block_female", "seqtypes"},
+    {15302, "HUMAN_ZAMORAKSPEAR_LUNGE_FEMALE", "human_zamorakspear_lunge_female", "seqtypes"},
+    {15303, "HUMAN_ZAMORAKSPEAR_STAB_FEMALE", "human_zamorakspear_stab_female", "seqtypes"},
+    {15304, "HUMAN_ZAMORAKSPEAR_SLASH_FEMALE", "human_zamorakspear_slash_female", "seqtypes"},
+    {15305, "TOA_SOT_CAST_B_FEMALE", "toa_sot_cast_b_female", "seqtypes"},
+    {15306, "TOA_SOT_READY_FEMALE", "toa_sot_ready_female", "seqtypes"},
+    {15307, "HUMAN_TOA_SHADOW_TURNONSPOT_FEMALE", "human_toa_shadow_turnonspot_female", "seqtypes"},
+    {15308, "HUMAN_TOA_SHADOW_WALK_F_FEMALE", "human_toa_shadow_walk_f_female", "seqtypes"},
+    {15309, "HUMAN_TOA_SHADOW_WALK_B_FEMALE", "human_toa_shadow_walk_b_female", "seqtypes"},
+    {15310, "HUMAN_TOA_SHADOW_WALKRIGHT_FEMALE", "human_toa_shadow_walkright_female", "seqtypes"},
+    {15311, "HUMAN_TOA_SHADOW_WALKLEFT_FEMALE", "human_toa_shadow_walkleft_female", "seqtypes"},
+    {15312, "HUMAN_TOA_SHADOW_RUN_FEMALE", "human_toa_shadow_run_female", "seqtypes"},
+    {15313, "HUMAN_TOA_SHADOW_TURNONSPOT", "human_toa_shadow_turnonspot", "seqtypes"},
+    {15314, "HUMAN_TOA_SHADOW_WALK_F", "human_toa_shadow_walk_f", "seqtypes"},
+    {15315, "HUMAN_TOA_SHADOW_WALK_B", "human_toa_shadow_walk_b", "seqtypes"},
+    {15316, "HUMAN_TOA_SHADOW_WALKRIGHT", "human_toa_shadow_walkright", "seqtypes"},
+    {15317, "HUMAN_TOA_SHADOW_WALKLEFT", "human_toa_shadow_walkleft", "seqtypes"},
+    {15318, "HUMAN_TOA_SHADOW_RUN", "human_toa_shadow_run", "seqtypes"},
 }};
 
 template <>

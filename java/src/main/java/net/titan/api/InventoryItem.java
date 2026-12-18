@@ -48,6 +48,46 @@ public final class InventoryItem {
         return actions.interactInventoryItem(itemId, action);
     }
 
+    /**
+     * Clicks this item in the open bank's own copy of the backpack, by a label
+     * in the menu shown there, such as {@code "Wield"}, {@code "Eat"},
+     * {@code "Deposit-All"} or an item's own option. Ignores case. False when
+     * the bank is closed, the slot no longer holds this item or the menu
+     * doesn't offer it. {@link #interact(String)} already finds Wield, Wear,
+     * Eat and Drink there by itself.
+     */
+    public boolean interactInBank(String action) {
+        if (action == null || action.isEmpty()) return false;
+        Widget shown = bankSideItem();
+        String[] labels = shown == null ? null : shown.actions();
+        if (labels == null) return false;
+        for (String label : labels)
+            if (label != null && label.equalsIgnoreCase(action)) return shown.interact(label);
+        String wanted = action.toLowerCase(java.util.Locale.ROOT);
+        for (String label : labels)
+            if (label != null && label.toLowerCase(java.util.Locale.ROOT).contains(wanted)) return shown.interact(label);
+        return false;
+    }
+
+    /**
+     * The same by position: {@code CC_OP} with this option number, counted from
+     * 1 as in the menu entry's identifier. For options without a usable label.
+     */
+    public boolean interactInBank(int option) {
+        if (option < 1) return false;
+        Widget shown = bankSideItem();
+        return shown != null && shown.interact(MenuAction.CC_OP, option);
+    }
+
+    private Widget bankSideItem() {
+        int itemSlot = slot();
+        int itemId = id();
+        if (!actionable || itemSlot < 0 || itemId < 0 || !net.titan.api.utils.Bank.isOpen()) return null;
+        for (Widget each : Titan.client().widgetChildren(net.titan.gamevals.InterfaceID.Bankside.ITEMS))
+            if (each.dynamicChildSlot() == itemSlot) return each.isVisible() && each.itemId() == itemId ? each : null;
+        return null;
+    }
+
     public boolean useOn(InventoryItem target) {
         if (!actionable) return false;
         if (target == null || !target.actionable) return false;

@@ -68,12 +68,15 @@ namespace detail {
 struct ContinueCandidate {
     int32_t packedId = 0;
     bool requireContinueText = false;
-    /// Dynamic-child slot beneath `packedId` that holds the prompt, or -1
-    /// when the component itself is the prompt.
+    /// Dynamic-child slot beneath `packedId` that holds the prompt, -1 when
+    /// the component itself is the prompt, or `kAnySlot`.
     int32_t dynamicSlot = -1;
 };
 
-inline constexpr std::array<ContinueCandidate, 15> kContinueCandidates = {{
+/// The prompt is whichever dynamic child shows the continue text.
+inline constexpr int32_t kAnySlot = -2;
+
+inline constexpr std::array<ContinueCandidate, 16> kContinueCandidates = {{
     {gamevals::InterfaceID::LevelupDisplay::CONTINUE_, false},
     {gamevals::InterfaceID::Messagebox::CONTINUE_,     false},
     {gamevals::InterfaceID::Messagebox::CONTENT,        false},
@@ -94,6 +97,8 @@ inline constexpr std::array<ContinueCandidate, 15> kContinueCandidates = {{
     {gamevals::InterfaceID::Chatbox::MES_TEXT2,         true},
     // Objectbox has no fixed continue component: its prompt is dynamic child 2.
     {gamevals::InterfaceID::Objectbox::UNIVERSE,        true, 2},
+    // A message with a picture beside it, such as Death's lessons.
+    {gamevals::InterfaceID::Graphicbox::UNIVERSE,       true, kAnySlot},
 }};
 
 /// Case-insensitive equality, trimming surrounding whitespace on the widget
@@ -184,15 +189,23 @@ inline bool continueMake() {
 ///         or 0 when no continue widget is up. Walks the same candidate
 ///         list as the client-internal helper, including the text-gated
 ///         tutorial-island prompts (162, 42) / (162, 43) and Objectbox's
-///         prompt. That one is dynamic child 2 of `Objectbox::UNIVERSE`,
-///         which is what this returns for it; it is not clickable as a
-///         whole widget, so advance it with `continueDialogue()`.
+///         and Graphicbox's prompts. Those two are dynamic children of their
+///         `UNIVERSE`, which is what this returns for them; they are not
+///         clickable as a whole widget, so advance them with
+///         `continueDialogue()`.
 inline uint32_t getContinueWidgetPackedId() {
     for (const auto& candidate : detail::kContinueCandidates) {
         auto widget = titan::state::widgets().find(candidate.packedId);
         if (!widget || !detail::isVisibleWidget(*widget)) continue;
 
-        if (candidate.dynamicSlot >= 0) {
+        if (candidate.dynamicSlot == detail::kAnySlot) {
+            const auto children = titan::state::widgets().children(candidate.packedId);
+            const auto prompt = std::ranges::find_if(children, [](const Widget& child) {
+                return detail::isVisibleWidget(child) && detail::icontains(child.text(), "Click here to continue");
+            });
+            if (prompt == children.end()) continue;
+            widget = *prompt;
+        } else if (candidate.dynamicSlot >= 0) {
             // children() reports each slot's visibility along its retained
             // path: the parent's ancestor chain plus the child's own flags.
             const auto children = titan::state::widgets().children(candidate.packedId);

@@ -29,6 +29,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -1087,6 +1088,17 @@ public:
         return b->interactInventoryItem(state_.itemId, action) != 0;
     }
     bool interact(const std::string& action) const { return interact(action.c_str()); }
+
+    /// Click this item in the open bank's own copy of the backpack, by a
+    /// label in the menu shown there, such as "Wield", "Eat", "Deposit-All"
+    /// or an item's own option. Ignores case. False when the bank is closed,
+    /// the slot no longer holds this item or the menu doesn't offer it.
+    /// `interact` already finds Wield, Wear, Eat and Drink there by itself.
+    /// Defined in utils/bank.h.
+    bool interactInBank(std::string_view action) const;
+    /// The same by position: CC_OP with this option number, counted from 1
+    /// as in the menu entry's identifier. For options without a usable label.
+    bool interactInBank(int32_t option) const;
 
     /// Use this item on another inventory item (e.g. knife on logs). The
     /// WIDGET_TARGET and WIDGET_TARGET_ON_WIDGET actions are queued together

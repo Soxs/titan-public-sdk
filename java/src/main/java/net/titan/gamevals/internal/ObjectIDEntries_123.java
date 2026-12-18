@@ -518,8 +518,8 @@ final class ObjectIDEntries_123 {
             new GamevalEntry(63481, "GRAVEYARD_POR_CHEST_PARENT", "graveyard_por_chest_parent", "loctypes"),
             new GamevalEntry(63482, "GRAVEYARD_POR_CHEST", "Chest", "loctypes"),
             new GamevalEntry(63483, "GRAVEYARD_POR_CHEST_OPEN", "Chest", "loctypes"),
-            new GamevalEntry(63484, "GRAVEYARD_POR_STEPPINGSTONE_SAFE", "graveyard_por_steppingstone_safe", "loctypes"),
-            new GamevalEntry(63485, "GRAVEYARD_POR_STEPPINGSTONE_DANGEROUS", "graveyard_por_steppingstone_dangerous", "loctypes"),
+            new GamevalEntry(63484, "GRAVEYARD_POR_STEPPINGSTONE_SAFE", "Debris", "loctypes"),
+            new GamevalEntry(63485, "GRAVEYARD_POR_STEPPINGSTONE_DANGEROUS", "Debris", "loctypes"),
             new GamevalEntry(63486, "GRAVEYARD_POR_STEPPINGSTONE_0_WEST", "graveyard_por_steppingstone_0_west", "loctypes"),
             new GamevalEntry(63487, "GRAVEYARD_POR_STEPPINGSTONE_0_CENTER", "graveyard_por_steppingstone_0_center", "loctypes"),
         };

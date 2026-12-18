@@ -16,6 +16,19 @@ in `PUBLIC_API.md`.
 
 ---
 
+## v197 -- Items at the bank, and compact side-panel controls
+
+- Added `Item::interactInBank` to C++, Java (`InventoryItem.interactInBank`) and JavaScript: clicks a backpack item in
+  the open bank, by label or by option number. It needs no new host function.
+~ `Item::interact` reads the bank's own menu while the bank is open, so Wield, Wear, Eat and Drink work there. It sent
+  the option number of the ordinary backpack, which the bank ignored or read as a deposit.
+
+- Added `Panel::row`, `iconButton`, `segmented` and `search` to C++, Java and JavaScript: a list line with an icon,
+  a subtitle, a state, a button and a chevron; a square icon button named on hover; a choice with every option in
+  view; and a field that fires on every change. `PanelElementType` 117 to 120.
+- `Panel::checkbox` takes an optional description, drawn small under its label.
+- `sameLine` without a spacing uses the normal gap. It drew the two items touching.
+
 ## v196 -- Where a walk of an interface begins
 
 - Added `gameData.widgetRoots` to C++, Java (`GameData.widgetRoots`) and JavaScript: the widgets of an interface

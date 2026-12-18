@@ -116,4 +116,5 @@ public interface VarPlayerIDConstants_12 {
     int GRAVEYARD_PRIMARY = 6268;
     int GRAVEYARD_SECONDARY = 6269;
     int ROOFTOP_GENERAL = 6270;
+    int TUTORIAL_MOBILE_INPUT = 6273;
 }

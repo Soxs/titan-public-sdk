@@ -687,4 +687,40 @@ private:
 
 }  // namespace Bank
 }  // namespace utils
+
+namespace detail {
+/// This item's slot in the open bank's copy of the backpack.
+inline std::optional<Widget> bankSideItem(int32_t slot, int32_t itemId) {
+    if (slot < 0 || itemId < 0 || !utils::Bank::isOpen()) return std::nullopt;
+    for (const auto& each : state::widgets().children(gamevals::InterfaceID::Bankside::ITEMS)) {
+        if (each.dynamicChildSlot() == slot)
+            return each.visible() && each.itemId() == itemId ? std::optional(each) : std::nullopt;
+    }
+    return std::nullopt;
+}
+}  // namespace detail
+
+inline bool Item::interactInBank(std::string_view action) const {
+    if (action.empty()) return false;
+    const auto shown = detail::bankSideItem(state_.slot, state_.itemId);
+    const auto labels = shown ? shown->actions() : std::nullopt;
+    if (!labels) return false;
+    const auto same = [](char a, char b) {
+        return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
+    };
+    for (const auto& label : *labels) {
+        if (std::equal(label.begin(), label.end(), action.begin(), action.end(), same)) return shown->interact(label);
+    }
+    for (const auto& label : *labels) {
+        if (std::search(label.begin(), label.end(), action.begin(), action.end(), same) != label.end())
+            return shown->interact(label);
+    }
+    return false;
+}
+
+inline bool Item::interactInBank(int32_t option) const {
+    if (option < 1) return false;
+    const auto shown = detail::bankSideItem(state_.slot, state_.itemId);
+    return shown && shown->interact(static_cast<uint32_t>(MenuAction::Id::CcOp), option);
+}
 }  // namespace titan

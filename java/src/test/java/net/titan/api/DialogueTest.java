@@ -121,6 +121,21 @@ class DialogueTest {
     }
 
     @Test
+    void graphicboxPromptIsWhicheverChildSaysSo() {
+        install();
+        state.visible.add(InterfaceID.Graphicbox.UNIVERSE);
+        state.children.put(InterfaceID.Graphicbox.UNIVERSE, List.of(
+            child(0, "", true), child(1, CONTINUE_TEXT, true)));
+        assertEquals(InterfaceID.Graphicbox.UNIVERSE, Dialogue.getContinueWidgetPackedId());
+        assertTrue(Dialogue.inDialogue());
+        assertTrue(Dialogue.continueDialogue());
+        assertEquals(KeyboardKey.SPACE, state.lastKey);
+
+        state.children.put(InterfaceID.Graphicbox.UNIVERSE, List.of(child(0, CONTINUE_TEXT, false)));
+        assertEquals(0, Dialogue.getContinueWidgetPackedId(), "hidden prompt");
+    }
+
+    @Test
     void optionsPressTheirDigitAndSkipTheTitle() {
         install();
         state.visible.add(InterfaceID.Chatmenu.OPTIONS);

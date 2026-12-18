@@ -63518,13 +63518,7 @@ struct ObjectID final {
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_1 = 63571;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_2 = 63572;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_3 = 63573;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_4 = 63574;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_5 = 63575;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_6 = 63576;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7 = 63577;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_8 = 63578;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_9 = 63579;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_10 = 63580;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11 = 63581;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_12 = 63582;
     static constexpr int32_t GRAVEYARD_POR_COURSE_END = 63583;
@@ -63533,13 +63527,11 @@ struct ObjectID final {
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7B_FAST = 63586;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7C_FAST = 63587;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7D_FAST = 63588;
-    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7_ADVANCED = 63589;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11A_FAST = 63590;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11B_FAST = 63591;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11C_FAST = 63592;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11_ADVANCED = 63593;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_12_FAST = 63594;
-    static constexpr int32_t GRAVEYARD_POR_STEPPINGSTONE_CLICK = 63595;
     static constexpr int32_t GRAVEYARD_POR_STEPPINGSTONE_CLICK_LARGE = 63596;
     static constexpr int32_t GRAVEYARD_POR_SECRET_CLICKBOX = 63597;
     static constexpr int32_t GRAVEYARD_POR_SECRET_GUIDANCE = 63598;
@@ -63870,6 +63862,22 @@ struct ObjectID final {
     static constexpr int32_t SAILING_GRAVEYARD_HELM_NOT_IN_USE = 63923;
     static constexpr int32_t SAILING_DOCKING_BUOY_THE_GRAVEYARD = 63924;
     static constexpr int32_t SAILING_MOORING_THE_GRAVEYARD = 63925;
+    static constexpr int32_t GRAVEYARD_POR_STEPPINGSTONE_DANGEROUS_RIPPLE01 = 63926;
+    static constexpr int32_t GRAVEYARD_POR_STEPPINGSTONE_SAFE_RIPPLE01 = 63927;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_4_PARENT = 63928;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_BOAT_CLICKABLE = 63929;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_5_PARENT = 63930;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_6_PARENT = 63931;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_8_PARENT = 63932;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_9_PARENT = 63933;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_10_PARENT = 63934;
+    static constexpr int32_t GRAVEYARD_POR_COURSE_END_APHANDLER = 63935;
+    static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7_ADVANCED_PARENT = 63936;
+    static constexpr int32_t ROOFTOP_FOOTPRINTS_GREY = 63937;
+    static constexpr int32_t ROOFTOP_FOOTPRINTS_DIAGONAL_GREY = 63938;
+    static constexpr int32_t ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_GREY = 63939;
+    static constexpr int32_t ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_L_GREY = 63940;
+    static constexpr int32_t FIREPLACECOOKINGPOT_DEEPWALL = 63941;
 
     template <typename Self = ObjectID>
     static constexpr std::span<const Entry> entries() {

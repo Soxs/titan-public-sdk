@@ -14566,6 +14566,7 @@ struct AnimationID final {
     static constexpr int32_t NPC_BORK_14_CYCLE_STUN_SPOTANIM01 = 14563;
     static constexpr int32_t NPC_SMORK_CANNON_ATTACK_SPOTANIM01 = 14564;
     static constexpr int32_t NPC_SMORK_BIG_CANNON_ATTACK_SPOTANIM01 = 14565;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_READY_FEMALE = 14566;
     static constexpr int32_t NPC_SMORK_NAPALM_ATTACK_PROJANIM01 = 14567;
     static constexpr int32_t NPC_SMORK_NAPALM_SPLAT_SPOTANIM01 = 14568;
     static constexpr int32_t NPC_SMORK_NAPALM_DESPAWN_SPOTANIM01 = 14569;
@@ -15294,6 +15295,30 @@ struct AnimationID final {
     static constexpr int32_t NPC_RAEUN_DEFEND = 15292;
     static constexpr int32_t NPC_RAEUN_TELEPORT = 15293;
     static constexpr int32_t NPC_RAUEN_ROBE_TEST = 15294;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_TURNONSPOT_FEMALE = 15295;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_WALK_F_FEMALE = 15296;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_WALK_B_FEMALE = 15297;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_WALKRIGHT_FEMALE = 15298;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_WALKLEFT_FEMALE = 15299;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_RUN_FEMALE = 15300;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_BLOCK_FEMALE = 15301;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_LUNGE_FEMALE = 15302;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_STAB_FEMALE = 15303;
+    static constexpr int32_t HUMAN_ZAMORAKSPEAR_SLASH_FEMALE = 15304;
+    static constexpr int32_t TOA_SOT_CAST_B_FEMALE = 15305;
+    static constexpr int32_t TOA_SOT_READY_FEMALE = 15306;
+    static constexpr int32_t HUMAN_TOA_SHADOW_TURNONSPOT_FEMALE = 15307;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALK_F_FEMALE = 15308;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALK_B_FEMALE = 15309;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALKRIGHT_FEMALE = 15310;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALKLEFT_FEMALE = 15311;
+    static constexpr int32_t HUMAN_TOA_SHADOW_RUN_FEMALE = 15312;
+    static constexpr int32_t HUMAN_TOA_SHADOW_TURNONSPOT = 15313;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALK_F = 15314;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALK_B = 15315;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALKRIGHT = 15316;
+    static constexpr int32_t HUMAN_TOA_SHADOW_WALKLEFT = 15317;
+    static constexpr int32_t HUMAN_TOA_SHADOW_RUN = 15318;
 
     template <typename Self = AnimationID>
     static constexpr std::span<const Entry> entries() {

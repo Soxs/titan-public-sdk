@@ -125,6 +125,7 @@ final class VarPlayerIDEntries_12 {
             new GamevalEntry(6268, "GRAVEYARD_PRIMARY", "graveyard_primary", "varptypes"),
             new GamevalEntry(6269, "GRAVEYARD_SECONDARY", "graveyard_secondary", "varptypes"),
             new GamevalEntry(6270, "ROOFTOP_GENERAL", "rooftop_general", "varptypes"),
+            new GamevalEntry(6273, "TUTORIAL_MOBILE_INPUT", "tutorial_mobile_input", "varptypes"),
         };
     }
 

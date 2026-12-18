@@ -51,6 +51,8 @@
 
 #pragma once
 
+#include "detail/utf8.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -227,9 +229,7 @@ inline bool validActivityProviderV1(const ActivityProviderV1* provider) noexcept
 /// Copy text into a fixed field, truncated and always terminated.
 template <std::size_t N>
 inline void activityText(char (&field)[N], std::string_view text) noexcept {
-    const std::size_t length = text.size() < N - 1 ? text.size() : N - 1;
-    std::memcpy(field, text.data(), length);
-    field[length] = '\0';
+    detail::copyUtf8(field, N, text);
 }
 
 }  // namespace titan

@@ -66,7 +66,11 @@ public enum PanelElementType {
     BEGIN_DISABLED(113),
     END_DISABLED(114),
     HELP_MARKER(115),
-    BADGE(116);
+    BADGE(116),
+    ROW(117),
+    ICON_BUTTON(118),
+    SEGMENTED(119),
+    SEARCH(120);
 
     private final int protocolId;
 
