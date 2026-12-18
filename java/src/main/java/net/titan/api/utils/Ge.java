@@ -23,8 +23,8 @@ public final class Ge {
     public static long addBuyToQueue(int id, int quantity, boolean toInventory, boolean autoOpen, boolean noted, int attempts, int waitMs) {
         return addBuyToQueue(new GeBuyOptions(id, quantity, toInventory, autoOpen, noted, attempts, waitMs, 180000, 0));
     }
-    /** Selling is an explicit unsupported stub and never enqueues an operation. */
-    public static long addSellToQueue(int id, int quantity) { return 0; }
+    public static long addSellToQueue(GeSellOptions options) { return Titan.client().geSubmitSell(options); }
+    public static long addSellToQueue(int id, int quantity) { return addSellToQueue(new GeSellOptions(id, quantity)); }
     public static Optional<GeRequest> request(long id) {
         if (id <= 0) return Optional.empty();
         return Titan.client().geRequests(id).stream().findFirst();

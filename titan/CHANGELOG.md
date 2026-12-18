@@ -16,6 +16,12 @@ in `PUBLIC_API.md`.
 
 ---
 
+## v198 -- Grand Exchange order queue
+
+- Added inventory sales and opt-in exact final buy limits to C++, Java and JS/TS.
+  The two optional HostActionsV1 entries preserve existing request layouts and SDK floor 154.
+- Finished offers wait for the active order editor before collecting.
+
 ## v197 -- Items at the bank, and compact side-panel controls
 
 - Added `Item::interactInBank` to C++, Java (`InventoryItem.interactInBank`) and JavaScript: clicks a backpack item in

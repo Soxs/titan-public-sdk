@@ -869,6 +869,8 @@ struct IBackend {
         TitanPluginSdk::WorldEntityLookupState*) { return TitanPluginSdk::WorldEntityLookupStatus::Unavailable; }
     virtual TitanPluginSdk::WorldEntityLookupStatus lookupWorldEntityDefinition(int32_t, uint64_t, uint64_t,
         uint64_t, TitanPluginSdk::WorldEntityDefinitionState*) { return TitanPluginSdk::WorldEntityLookupStatus::Unavailable; }
+    virtual uint64_t geSubmitBuyAtLimit(const TitanPluginSdk::GeBuyOptions*, int32_t) { return 0; }
+    virtual uint64_t geSubmitSell(int32_t, int32_t, int64_t, int32_t, int32_t, int32_t, uint8_t) { return 0; }
 };
 
 /// HostGameV1 returns the number copied. A full buffer needs a retry to

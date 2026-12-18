@@ -3,7 +3,7 @@ package net.titan.api;
 /** Owned snapshot of a C++ request. Poll Ge.request(id) for updated progress. */
 public final class GeRequest {
     public enum Phase { QUEUED, OPENING, SELECTING, QUANTITY, PRICING, CONFIRMING, BUYING,
-        CANCELLING, COLLECTING, COMPLETED, CANCELLED, FAILED }
+        CANCELLING, COLLECTING, COMPLETED, CANCELLED, FAILED, SELLING }
     private final long requestId, unitPrice, spent;
     private final int itemId, quantity, filled, remaining, attempts, slot;
     private final Phase phase;

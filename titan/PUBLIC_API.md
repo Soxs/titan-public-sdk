@@ -1,4 +1,4 @@
-# Titan Plugin SDK -- public symbol inventory (v197)
+# Titan Plugin SDK -- public symbol inventory (v198)
 
 `Client.lookupWorldEntity(index, expectedParent, expectedEntity)` reads one
 top-level world-entity slot on the game thread in C++, Java and JavaScript.
@@ -1092,7 +1092,7 @@ changes.
 
 ## Queued GE buying (SDK v139 / Java 0.1.64)
 
-One C++ host service executes purchases for native, JS/TS, Java, and the JS shell.
+One C++ host service executes purchases and sales for native, JS/TS, Java, and the JS shell.
 The SDKs expose request values and bindings; they do not run their own queues.
 Use `<titan/utils/ge.h>` / `titan::utils::Ge`, `titan.utils.ge`, or Java
 `net.titan.api.utils.Ge`.
@@ -1131,6 +1131,15 @@ reject the request rather than silently starting at the guide price.
 totals are signed 64-bit, exposed as C++ int64_t, Java long, and JS bigint.
 IDs/quantities remain signed 32-bit; JS request handles are bigint.
 
+SDK 198 / Java 0.2.28 adds an explicit final bid at the configured ceiling:
+`Ge::addBuyToQueue(options, initialPriceSteps, true)`, JS/TS
+`useMaxOnFinalAttempt: true`, or Java `options.withMaxOnFinalAttempt()`.
+This requires a positive `maxUnitPrice` up to 2,147,483,647. Earlier attempts
+use the normal price steps capped at that limit. With one attempt this places
+the exact bid immediately. Without opt-in the ceiling remains a guard only.
+The editor must show the requested unit price before submission. A bid at the
+limit cannot guarantee supply or bypass game restrictions.
+
 The scripter/user must supply enough coins in inventory or bank. Bank queries
 use live-open-bank data, then the C++ ItemCache. Remembered gold is advisory:
 it can be stale or unknown, and the game ultimately accepts or rejects payment.
@@ -1140,7 +1149,9 @@ Requests reserve an empty usable slot, select the item, set quantity/price,
 and wait for a matching native offer. Other requests may be submitted while
 earlier offers buy. Expired offers are aborted and collected before retrying
 only the unfilled quantity. The final attempt also expires and is collected;
-it cannot wait indefinitely. Collection takes priority over new submissions.
+it cannot wait indefinitely. Completion and expiry are observed during another
+order's setup, but collection and cancellation wait for that editor to finish.
+They take priority over new submissions and requests waiting for a free slot.
 Coins go to the bank; items follow the requested item/note mode, with bank
 fallback when inventory space is insufficient. Only the request's own slot
 is touched; there is no collect-all operation.
@@ -1148,8 +1159,8 @@ is touched; there is no collect-all operation.
 `GeRequest` / C++ `RequestState` snapshots expose requestId, itemId, original
 quantity, filled, remaining, attempts, slot, phase, unitPrice, spent and message.
 Filled/spent include the current attempt and do not imply collection is finished.
-Completed means the full purchase was observed and its slot cleared after
-collection. Cancelled/Failed are terminal but are not successful purchases.
+Completed means the full order was observed and its slot cleared after
+collection. Cancelled/Failed are terminal but are not successful orders.
 Check phase/message to distinguish partial failure and success.
 
 `getRequests()` includes retained outcomes; `getExchangeQueue()` includes only
@@ -1159,7 +1170,7 @@ and `getStatus()` are convenience queries. `abortRequest(id)` and
 offers. `release(id)` removes a terminal handle; call it after consuming the
 outcome.
 
-Disabling or unloading a plugin does not cancel its purchases. Use request
+Disabling or unloading a plugin does not cancel its orders. Use request
 handles to cancel explicitly when needed. Logout, character changes, shutdown,
 and the overall deadline stop
 automation and leave existing offers for manual management. Requests are not
@@ -1175,8 +1186,25 @@ The inspector can cancel a selected request or release a terminal result.
 Item search and quantity entry edit the observed input in short batches,
 waiting for the next observed update before sending more text.
 
-`addSellToQueue(itemId, quantity)` is explicitly unsupported and always returns
-0/null without queueing anything.
+**Selling (SDK 198 / Java 0.2.28).** `addSellToQueue(itemId, quantity)` offers
+tradeable inventory items at the displayed guide price, one attempt by default.
+There is no automatic withdrawal. Noted items map to the underlying offer ID.
+Use C++ `Ge::SellOptions`, JS/TS `GeSellOptions` or Java `GeSellOptions` for
+`minUnitPrice`, `maxAttempts`, `waitPerAttemptMs`, `timeoutMs` and `autoOpen`.
+A positive floor (up to 2,147,483,647) is the final asking price. Earlier
+attempts use at least that floor. Zero uses the guide on each attempt.
+The floor is the offer price, not a promise of net proceeds. Coins are banked;
+unsold items return to inventory, noted where possible, with bank fallback.
+A retry requires the remaining items in inventory. `Selling` (12) is pending.
+The existing `spent` field mirrors the native offer's transferred amount.
+Unsupported hosts reject the new capabilities (0/null).
+
+```cpp
+namespace Ge = titan::utils::Ge;
+Ge::SellOptions sale{4151, 1};
+sale.minUnitPrice = 1000000;
+const auto saleId = Ge::addSellToQueue(sale);
+```
 
 ```cpp
 #include <titan/utils/ge.h>
@@ -1546,7 +1574,7 @@ headers below; publishing native contracts does not expose private client IPC.
 | `<titan/utils/prayers.h>` | Header-only inline `titan::utils::Prayers::*` -- active-state reads plus raw toggle and idempotent set/enable/disable actions for every `Prayer` enum value. Composed over `titan::state::vars()` / `titan::state::widgets()`. Added in SDK 102. |
 | `<titan/utils/mouse.h>` | Header-only inline `titan::utils::Mouse::*` -- action click-point resolution for menu entries, using the same target-aware native clickbox/projected-footprint resolver as synthetic dispatch. Added in SDK 94. |
 | `<titan/utils/equipment.h>` | Header-only inline `titan::utils::Equipment::*` -- equipment container queries + unequip dispatch built on `titan::state::itemContainer()` / `titan::state::itemDef()` / `titan::state::widgets()`. `unequip` returns action accepted / queued; confirm state via `onItemContainerChanged`. Composition only. Added in SDK 40. |
-| `<titan/utils/ge.h>` | Host-driven queued buying: `Ge::addBuyToQueue`, `request`, `getRequests`, `getExchangeQueue`, `getQueueSize`, `isExchanging`, `getStatus`, `abortRequest`, `clearExchangeQueue`, `release`; options and request phases. Selling stub returns 0. SDK 139. |
+| `<titan/utils/ge.h>` | Host-driven queue: `Ge::addBuyToQueue`, `addSellToQueue`, `request`, `getRequests`, `getExchangeQueue`, `getQueueSize`, `isExchanging`, `getStatus`, `abortRequest`, `clearExchangeQueue`, `release`. Buying since SDK 139; selling and exact final bids since 198. |
 | `<titan/utils/bank.h>` | Header-only inline `titan::utils::Bank::*` -- bank state reads (`isOpen`, `isGeOpen`, `isNotedMode`, `getBankTab`), container queries (`contains`, `count`, `find`), actions (`close`, `depositAll`, `depositEquipment`, `depositContainers`, `withdrawItem`, `withdrawAllItem`, `withdrawItemAmount`, `open`), PIN helpers (`isPinVisible`, `pinRequestedDigitIndex`, `typePin`), and `LoadoutRunner` class. Composed over `titan::state::widgets()` / `titan::state::vars()` / `titan::state::itemContainer()` / `titan::queries::objects()` / `titan::keyboard::typeString()`. Added in SDK 44. |
 | `<titan/utils/deposit_box.h>` | Header-only inline `titan::utils::DepositBox::*` -- bank deposit box state reads (`isOpen`, `isDepositAllSelected`) and component-operation actions (`close`, `depositInventory`, `depositWorn`, `depositLootingBag`, `selectDepositAll`) built on `titan::state::widgets()` / `titan::state::vars()`. Composition only. Added in SDK 133. |
 | `<titan/keyboard.h>` | Inline `titan::keyboard::*` facade -- `sendString`, `sendKey`, `typeString`, `cancelTypeString`, `isTyping`. Routes through `IBackend` keyboard virtuals. Added in SDK 44. |

@@ -1037,6 +1037,7 @@ TITAN_NATIVE_VALUE(GeRequestPhase::Collecting, 8);
 TITAN_NATIVE_VALUE(GeRequestPhase::Completed, 9);
 TITAN_NATIVE_VALUE(GeRequestPhase::Cancelled, 10);
 TITAN_NATIVE_VALUE(GeRequestPhase::Failed, 11);
+TITAN_NATIVE_VALUE(GeRequestPhase::Selling, 12);
 
 TITAN_NATIVE_ENUM(CrossTabFlagAbi, uint32_t);
 TITAN_NATIVE_VALUE(CrossTabFlagAbi::CROSS_TAB_SECRET, 1);

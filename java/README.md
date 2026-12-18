@@ -631,7 +631,13 @@ attempt/deadline limits and an optional unit-price ceiling. With SDK 175 hosts,
 The initial steps (0–100, default 0) do not consume the attempt budget; retries
 add another step and still respect the ceiling. Nonzero steps are rejected on
 hosts without the optional capability. The user supplies
-coins in inventory/bank; Java owns no workflow or cache. Selling is a stub.
+coins in inventory/bank; Java owns no workflow or cache.
+
+With Java SDK 0.2.28 and native SDK 198, `options.withMaxOnFinalAttempt()` opts into
+offering the configured positive unit limit on the last buy attempt. Use
+`Ge.addSellToQueue(itemId, quantity)` for one inventory sale at guide price or
+`Ge.addSellToQueue(GeSellOptions)` for a price floor and retries. Poll and release
+the same way as purchases. Sale proceeds go to the bank.
 See the [cross-SDK contract and examples](../titan/PUBLIC_API.md#queued-ge-buying-sdk-v139--java-0164)
 for retries, cancellation, collection and lifecycle behavior.
 

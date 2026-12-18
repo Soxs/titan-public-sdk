@@ -28,10 +28,10 @@
           "name": "titan-dev-gradle-plugin-0.2.3.jar",
           "url": "titan-dev-gradle-plugin-0.2.3.jar",
           "size": 237062,
-          "sha512": "74536881cac90144ab5262819dfde8475094ba27810d56e855070b9940a6adbf470a93dc7b4f2303cc8046561e55d7b1a9f93275a552dc6f8403b409dbc631e8",
-          "sha256": "a6bf9197b9c2ccf40c2dd9be069ae315bacb98b4852466f52ae284c11f5ef447",
-          "sha1": "cfb4837299885ce07e952e3000ef4a83a3549f76",
-          "md5": "9859ee31c1a244b8e787ca52dff8350b"
+          "sha512": "a2c5f3bcc4ccf7fd37440d6838801a279460c4cff3e9d3e47cf3a0215c4952c1b24cce846cb3585dc063ed2078972399ca76783284b4a6d0c7a136032048c772",
+          "sha256": "3b1a0b6b07394f63dfe75ce99d4f489cf8b03ff7e49e480edb7653ccd537b80f",
+          "sha1": "c65e1b9b14070154dbf561ff414906025ac5c10b",
+          "md5": "2c91da85a8ada14ddcfbb0a49a05c959"
         }
       ]
     },
@@ -49,10 +49,10 @@
           "name": "titan-dev-gradle-plugin-0.2.3.jar",
           "url": "titan-dev-gradle-plugin-0.2.3.jar",
           "size": 237062,
-          "sha512": "74536881cac90144ab5262819dfde8475094ba27810d56e855070b9940a6adbf470a93dc7b4f2303cc8046561e55d7b1a9f93275a552dc6f8403b409dbc631e8",
-          "sha256": "a6bf9197b9c2ccf40c2dd9be069ae315bacb98b4852466f52ae284c11f5ef447",
-          "sha1": "cfb4837299885ce07e952e3000ef4a83a3549f76",
-          "md5": "9859ee31c1a244b8e787ca52dff8350b"
+          "sha512": "a2c5f3bcc4ccf7fd37440d6838801a279460c4cff3e9d3e47cf3a0215c4952c1b24cce846cb3585dc063ed2078972399ca76783284b4a6d0c7a136032048c772",
+          "sha256": "3b1a0b6b07394f63dfe75ce99d4f489cf8b03ff7e49e480edb7653ccd537b80f",
+          "sha1": "c65e1b9b14070154dbf561ff414906025ac5c10b",
+          "md5": "2c91da85a8ada14ddcfbb0a49a05c959"
         }
       ]
     }

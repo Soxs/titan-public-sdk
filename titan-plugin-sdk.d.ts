@@ -2436,6 +2436,18 @@ interface GeBuyOptions {
     initialPriceSteps?: number;
     /** 0n (default) means no ceiling; each retry adds another +5% guide-price step. */
     maxUnitPrice?: bigint;
+    /** SDK 198: explicitly bid the positive ceiling on the final attempt. */
+    useMaxOnFinalAttempt?: boolean;
+}
+interface GeSellOptions {
+    itemId: number;
+    quantity: number;
+    /** Zero/omitted: guide. Positive: floor and final asking price. */
+    minUnitPrice?: bigint;
+    maxAttempts?: number;
+    waitPerAttemptMs?: number;
+    timeoutMs?: number;
+    autoOpen?: boolean;
 }
 interface GeRequest {
     readonly requestId: bigint;
@@ -4145,7 +4157,7 @@ interface PanelElement {
     enum GeRequestPhase {
         Queued = 0, Opening = 1, Selecting = 2, Quantity = 3, Pricing = 4,
         Confirming = 5, Buying = 6, Cancelling = 7, Collecting = 8,
-        Completed = 9, Cancelled = 10, Failed = 11
+        Completed = 9, Cancelled = 10, Failed = 11, Selling = 12
     }
 
     namespace utils {
@@ -4634,8 +4646,9 @@ interface PanelElement {
             /** null means rejected/unsupported. Default: inventory, noted, autoOpen=false. */
             addBuyToQueue(options: GeBuyOptions): bigint | null;
             addBuyToQueue(itemId: number, quantity: number, autoOpen?: boolean): bigint | null;
-            /** Explicit unsupported stub. */
-            addSellToQueue(itemId: number, quantity: number): null;
+            /** SDK 198. Inventory only. Null means rejected/unsupported. */
+            addSellToQueue(itemId: number, quantity: number): bigint | null;
+            addSellToQueue(options: GeSellOptions): bigint | null;
             request(id: bigint): GeRequest | null;
             getRequests(): readonly GeRequest[];
             getExchangeQueue(): readonly GeRequest[];

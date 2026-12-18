@@ -397,6 +397,7 @@ public interface Client {
 
     /** SDK 139. Bindings for the shared C++ GE queue; no plugin context is required. */
     default long geSubmitBuy(GeBuyOptions options) { return 0; }
+    default long geSubmitSell(GeSellOptions options) { return 0; }
     default List<GeRequest> geRequests(long id) { return java.util.Collections.emptyList(); }
     default boolean geCancelRequest(long id) { return false; }
     default boolean geReleaseRequest(long id) { return false; }

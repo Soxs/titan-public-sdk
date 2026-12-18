@@ -38,6 +38,8 @@
 /// v146 restored only the kMinSupportedSdkVersion floor described above.
 ///
 /// --- Changelog (most recent first) ---
+/// v198 -- GE inventory sales and opt-in exact final buy limits. Optional HostActionsV1 tail.
+///
 /// v197 -- Compact panel controls: Panel::row, iconButton, segmented and search, and a description under a
 ///   checkbox. New PanelElementType values 117..120; the records keep their layout.
 ///   Item::interactInBank, and Item::interact reads the bank's own menu while the bank is open. No table changes.
@@ -2061,7 +2063,7 @@ namespace TitanPluginSdk {
 /// Current SDK version advertised by this header. Bumped whenever a new
 /// public symbol lands in `shared/titan/`. See the changelog at the top of
 /// this file.
-constexpr uint32_t kSdkVersion = 197;
+constexpr uint32_t kSdkVersion = 198;
 
 /// Cache-definition payload tag for Native ABI v1. SDK source releases do not
 /// change this value; the records carrying it change layout only together
@@ -4044,7 +4046,7 @@ struct BankCacheState {
 /// SDK 139. The C++ host owns the GE buy queue for all runtimes.
 enum class GeRequestPhase : int32_t {
     Queued, Opening, Selecting, Quantity, Pricing, Confirming, Buying,
-    Cancelling, Collecting, Completed, Cancelled, Failed
+    Cancelling, Collecting, Completed, Cancelled, Failed, Selling
 };
 struct GeBuyOptions {
     int32_t itemId = -1;
@@ -5696,6 +5698,10 @@ struct HostApi {
     GameDataStatus (*runGameOperation)(const char* name, const int64_t* numbers, uint32_t numberCount,
                                        const char* const* texts, uint32_t textCount,
                                        uint8_t* bytes, uint32_t capacity, uint32_t* size) = nullptr;
+    // SDK 198. Preserve both existing GE payload layouts.
+    uint64_t (*geSubmitBuyAtLimit)(const GeBuyOptions* options, int32_t initialPriceSteps) = nullptr;
+    uint64_t (*geSubmitSell)(int32_t itemId, int32_t quantity, int64_t minUnitPrice, int32_t maxAttempts,
+                             int32_t waitMs, int32_t timeoutMs, uint8_t autoOpen) = nullptr;
 };
 
 /// Consumer-local callback view, populated from the negotiated native tables.

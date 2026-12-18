@@ -1453,6 +1453,14 @@ public:
     uint64_t geSubmitBuyWithPriceSteps(const TitanPluginSdk::GeBuyOptions* options, int32_t steps) override {
         return api_ && api_->geSubmitBuyWithPriceSteps ? api_->geSubmitBuyWithPriceSteps(options, steps) : 0;
     }
+    uint64_t geSubmitBuyAtLimit(const TitanPluginSdk::GeBuyOptions* options, int32_t steps) override {
+        return api_ && api_->sdkVersion >= 198 && api_->geSubmitBuyAtLimit ? api_->geSubmitBuyAtLimit(options, steps) : 0;
+    }
+    uint64_t geSubmitSell(int32_t item, int32_t qty, int64_t floor, int32_t attempts, int32_t wait,
+                          int32_t timeout, uint8_t open) override {
+        return api_ && api_->sdkVersion >= 198 && api_->geSubmitSell
+            ? api_->geSubmitSell(item, qty, floor, attempts, wait, timeout, open) : 0;
+    }
     bool geGetRequest(uint64_t id, TitanPluginSdk::GeRequestState* out) override {
         return api_ && api_->sdkVersion >= 139 && api_->geGetRequest && api_->geGetRequest(nullptr, id, out);
     }

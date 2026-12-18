@@ -36,8 +36,28 @@ inline uint64_t addBuyToQueue(int32_t itemId, int32_t quantity, bool toInventory
 inline uint64_t addBuyToQueue(int32_t itemId, int32_t quantity, bool autoOpen = false) {
     return addBuyToQueue(itemId, quantity, true, autoOpen);
 }
-/// Selling is explicitly unsupported. It never enqueues or touches an offer.
-inline uint64_t addSellToQueue(int32_t, int32_t) { return 0; }
+/// SDK 198. Explicitly bid maxUnitPrice on the last attempt. Older hosts reject the request.
+inline uint64_t addBuyToQueue(const BuyOptions& options, int32_t initialPriceSteps, bool useMaxOnFinalAttempt) {
+    if (!useMaxOnFinalAttempt) return addBuyToQueue(options, initialPriceSteps);
+    if (options.maxUnitPrice <= 0 || options.maxUnitPrice > INT32_MAX || initialPriceSteps < 0 || initialPriceSteps > 100) return 0;
+    auto* b = titan::detail::backend();
+    return b ? b->geSubmitBuyAtLimit(&options, initialPriceSteps) : 0;
+}
+struct SellOptions {
+    int32_t itemId = -1, quantity = 0;
+    int64_t minUnitPrice = 0; // 0: guide; positive: explicit last-attempt ask, never sell below it
+    int32_t maxAttempts = 1, waitPerAttemptMs = 10000, timeoutMs = 180000;
+    bool autoOpen = false;
+};
+/// Sell from inventory only. Proceeds go to the bank. Poll the same request handle as a buy.
+inline uint64_t addSellToQueue(const SellOptions& o) {
+    auto* b = titan::detail::backend();
+    return b ? b->geSubmitSell(o.itemId, o.quantity, o.minUnitPrice, o.maxAttempts,
+                                o.waitPerAttemptMs, o.timeoutMs, o.autoOpen) : 0;
+}
+inline uint64_t addSellToQueue(int32_t itemId, int32_t quantity) {
+    return addSellToQueue(SellOptions{itemId, quantity});
+}
 inline std::optional<RequestState> request(uint64_t id) {
     RequestState out; auto* b = titan::detail::backend();
     if (!b || !b->geGetRequest(id, &out)) return {};
