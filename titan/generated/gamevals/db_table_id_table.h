@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 156> kDBTableIDEntries = {{
+inline constexpr std::array<Entry, 157> kDBTableIDEntries = {{
     {0, "QUEST", "quest", "tabletypes"},
     {2, "CR_MODULE", "cr_module", "tabletypes"},
     {3, "CLUEHELPER_CLUETYPE", "cluehelper_cluetype", "tabletypes"},
@@ -163,6 +163,7 @@ inline constexpr std::array<Entry, 156> kDBTableIDEntries = {{
     {265, "TFA_STATS_ROW", "tfa_stats_row", "tabletypes"},
     {270, "ALTERNATE_PRAYERS", "alternate_prayers", "tabletypes"},
     {271, "UI_HIGHLIGHTING_FX_SINGLE_PULSE", "ui_highlighting_fx_single_pulse", "tabletypes"},
+    {275, "BROADCAST", "broadcast", "tabletypes"},
 }};
 
 template <>

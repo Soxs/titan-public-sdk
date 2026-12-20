@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 63866> kObjectIDEntries = {{
+inline constexpr std::array<Entry, 63879> kObjectIDEntries = {{
     {0, "MCANNONREMAINS_MULTILOC", "mcannonremains_multiloc", "loctypes"},
     {1, "MCANNONCRATEBOY", "Crate", "loctypes"},
     {2, "MCANNONCAVE", "Cave Entrance", "loctypes"},
@@ -63513,7 +63513,13 @@ inline constexpr std::array<Entry, 63866> kObjectIDEntries = {{
     {63571, "GRAVEYARD_POR_OBSTACLE_1", "Shipwreck", "loctypes"},
     {63572, "GRAVEYARD_POR_OBSTACLE_2", "Ledge", "loctypes"},
     {63573, "GRAVEYARD_POR_OBSTACLE_3", "Narrow ledge", "loctypes"},
+    {63574, "XMAS26_DECORATION_BOX", "Decoration box", "loctypes"},
+    {63575, "XMAS26_DECORATION_BOX_MULTI_1", "xmas26_decoration_box_multi_1", "loctypes"},
+    {63576, "XMAS26_DECORATION_BOX_MULTI_2", "xmas26_decoration_box_multi_2", "loctypes"},
     {63577, "GRAVEYARD_POR_OBSTACLE_7", "Narrow ledge", "loctypes"},
+    {63578, "XMAS26_DECORATION_BOX_MULTI_3", "xmas26_decoration_box_multi_3", "loctypes"},
+    {63579, "XMAS26_DECORATION_BOX_MULTI_3_1", "xmas26_decoration_box_multi_3_1", "loctypes"},
+    {63580, "XMAS26_DECORATION_BOX_MULTI_3_2", "xmas26_decoration_box_multi_3_2", "loctypes"},
     {63581, "GRAVEYARD_POR_OBSTACLE_11", "Shipwreck", "loctypes"},
     {63582, "GRAVEYARD_POR_OBSTACLE_12", "Narrow ledge", "loctypes"},
     {63583, "GRAVEYARD_POR_COURSE_END", "Shipwreck", "loctypes"},
@@ -63522,11 +63528,13 @@ inline constexpr std::array<Entry, 63866> kObjectIDEntries = {{
     {63586, "GRAVEYARD_POR_OBSTACLE_7B_FAST", "Rocky formation", "loctypes"},
     {63587, "GRAVEYARD_POR_OBSTACLE_7C_FAST", "Rocky formation", "loctypes"},
     {63588, "GRAVEYARD_POR_OBSTACLE_7D_FAST", "Rocky formation", "loctypes"},
+    {63589, "XMAS26_DECORATION_BOX_MULTI_4", "xmas26_decoration_box_multi_4", "loctypes"},
     {63590, "GRAVEYARD_POR_OBSTACLE_11A_FAST", "Rocky formation", "loctypes"},
     {63591, "GRAVEYARD_POR_OBSTACLE_11B_FAST", "Rocky formation", "loctypes"},
     {63592, "GRAVEYARD_POR_OBSTACLE_11C_FAST", "Rocky formation", "loctypes"},
     {63593, "GRAVEYARD_POR_OBSTACLE_11_ADVANCED", "Ledge", "loctypes"},
     {63594, "GRAVEYARD_POR_OBSTACLE_12_FAST", "Ledge", "loctypes"},
+    {63595, "XMAS26_DECORATION_BOX_MULTI_4_1", "xmas26_decoration_box_multi_4_1", "loctypes"},
     {63596, "GRAVEYARD_POR_STEPPINGSTONE_CLICK_LARGE", "Rocky formation", "loctypes"},
     {63597, "GRAVEYARD_POR_SECRET_CLICKBOX", "Ghostly markings", "loctypes"},
     {63598, "GRAVEYARD_POR_SECRET_GUIDANCE", "graveyard_por_secret_guidance", "loctypes"},
@@ -63873,6 +63881,11 @@ inline constexpr std::array<Entry, 63866> kObjectIDEntries = {{
     {63939, "ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_GREY", "rooftop_footprints_diagonal_falloff_grey", "loctypes"},
     {63940, "ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_L_GREY", "rooftop_footprints_diagonal_falloff_l_grey", "loctypes"},
     {63941, "FIREPLACECOOKINGPOT_DEEPWALL", "Cooking pot", "loctypes"},
+    {63942, "XMAS26_DECORATION_BOX_MULTI_4_2", "xmas26_decoration_box_multi_4_2", "loctypes"},
+    {63943, "XMAS26_PRESENT_BOX_MULTI", "xmas26_present_box_multi", "loctypes"},
+    {63944, "XMAS26_PRESENT_BOX", "Box of Presents", "loctypes"},
+    {63945, "XMAS26_PRESENT_BOX_OPEN", "Box of Presents", "loctypes"},
+    {63946, "GRAVEYARD_CAVE_SHIPWRECK04_OFFSET01_INACTIVE", "graveyard_cave_shipwreck04_offset01_inactive", "loctypes"},
 }};
 
 template <>

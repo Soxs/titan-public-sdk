@@ -1609,6 +1609,7 @@ struct VarClientID final {
     static constexpr int32_t DISPLAYNAME_MENU_KICKOUTTIME = 1594;
     static constexpr int32_t DISPLAYNAME_MENU_CHANGEDNAME = 1595;
     static constexpr int32_t TUTORIAL_NAME_INPUT_LISTENING = 1596;
+    static constexpr int32_t CLIENT_SERVER_REGION = 1597;
 
     template <typename Self = VarClientID>
     static constexpr std::span<const Entry> entries() {

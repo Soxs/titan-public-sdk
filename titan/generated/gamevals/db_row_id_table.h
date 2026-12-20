@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 15761> kDbRowIDEntries = {{
+inline constexpr std::array<Entry, 15772> kDbRowIDEntries = {{
     {0, "QUEST_ANIMALMAGNETISM", "quest_animalmagnetism", "rowtypes"},
     {1, "QUEST_ANOTHERSLICEOFHAM", "quest_anothersliceofham", "rowtypes"},
     {2, "MUSIC_RAT_BOSS", "music_rat_boss", "rowtypes"},
@@ -15768,6 +15768,17 @@ inline constexpr std::array<Entry, 15761> kDbRowIDEntries = {{
     {17361, "SAILING_BOAT_TRIM_GRAVEYARD", "sailing_boat_trim_graveyard", "rowtypes"},
     {17362, "SAILING_DOCK_THE_GRAVEYARD", "sailing_dock_the_graveyard", "rowtypes"},
     {17363, "PVPTUT_VENGEANCE", "pvptut_vengeance", "rowtypes"},
+    {17364, "BROADCAST_HC_GROUPING_SCHEDULE", "broadcast_hc_grouping_schedule", "rowtypes"},
+    {17365, "XMAS26_WRAPPING_PAPER", "xmas26_wrapping_paper", "rowtypes"},
+    {17366, "XMAS26_WRAPPING_PAPER_2", "xmas26_wrapping_paper_2", "rowtypes"},
+    {17367, "XMAS26_WRAPPING_PAPER_3", "xmas26_wrapping_paper_3", "rowtypes"},
+    {17368, "XMAS26_WRAPPING_PAPER_4", "xmas26_wrapping_paper_4", "rowtypes"},
+    {17370, "XMAS26_COMBINATION_LOCK_DATASET_ALPHABETIC", "xmas26_combination_lock_dataset_alphabetic", "rowtypes"},
+    {17371, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1", "xmas26_combination_lock_values_alphabetic_1", "rowtypes"},
+    {17372, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2", "xmas26_combination_lock_values_alphabetic_2", "rowtypes"},
+    {17373, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3", "xmas26_combination_lock_values_alphabetic_3", "rowtypes"},
+    {17374, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4", "xmas26_combination_lock_values_alphabetic_4", "rowtypes"},
+    {17375, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5", "xmas26_combination_lock_values_alphabetic_5", "rowtypes"},
 }};
 
 template <>

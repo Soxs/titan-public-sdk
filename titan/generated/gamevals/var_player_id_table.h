@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 3272> kVarPlayerIDEntries = {{
+inline constexpr std::array<Entry, 3274> kVarPlayerIDEntries = {{
     {0, "MCANNON", "mcannon", "varptypes"},
     {1, "MCANNONMULTI", "mcannonmulti", "varptypes"},
     {2, "DROPCANNON", "dropcannon", "varptypes"},
@@ -3279,6 +3279,8 @@ inline constexpr std::array<Entry, 3272> kVarPlayerIDEntries = {{
     {6269, "GRAVEYARD_SECONDARY", "graveyard_secondary", "varptypes"},
     {6270, "ROOFTOP_GENERAL", "rooftop_general", "varptypes"},
     {6273, "TUTORIAL_MOBILE_INPUT", "tutorial_mobile_input", "varptypes"},
+    {6275, "DATE_RUNEDAY", "date_runeday", "varptypes"},
+    {6276, "XMAS26", "xmas26", "varptypes"},
 }};
 
 template <>

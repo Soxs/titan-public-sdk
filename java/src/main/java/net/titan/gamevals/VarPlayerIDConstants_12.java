@@ -117,4 +117,6 @@ public interface VarPlayerIDConstants_12 {
     int GRAVEYARD_SECONDARY = 6269;
     int ROOFTOP_GENERAL = 6270;
     int TUTORIAL_MOBILE_INPUT = 6273;
+    int DATE_RUNEDAY = 6275;
+    int XMAS26 = 6276;
 }

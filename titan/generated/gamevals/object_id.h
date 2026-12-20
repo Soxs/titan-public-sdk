@@ -63518,7 +63518,13 @@ struct ObjectID final {
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_1 = 63571;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_2 = 63572;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_3 = 63573;
+    static constexpr int32_t XMAS26_DECORATION_BOX = 63574;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_1 = 63575;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_2 = 63576;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7 = 63577;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_3 = 63578;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_3_1 = 63579;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_3_2 = 63580;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11 = 63581;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_12 = 63582;
     static constexpr int32_t GRAVEYARD_POR_COURSE_END = 63583;
@@ -63527,11 +63533,13 @@ struct ObjectID final {
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7B_FAST = 63586;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7C_FAST = 63587;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_7D_FAST = 63588;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_4 = 63589;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11A_FAST = 63590;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11B_FAST = 63591;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11C_FAST = 63592;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_11_ADVANCED = 63593;
     static constexpr int32_t GRAVEYARD_POR_OBSTACLE_12_FAST = 63594;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_4_1 = 63595;
     static constexpr int32_t GRAVEYARD_POR_STEPPINGSTONE_CLICK_LARGE = 63596;
     static constexpr int32_t GRAVEYARD_POR_SECRET_CLICKBOX = 63597;
     static constexpr int32_t GRAVEYARD_POR_SECRET_GUIDANCE = 63598;
@@ -63878,6 +63886,11 @@ struct ObjectID final {
     static constexpr int32_t ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_GREY = 63939;
     static constexpr int32_t ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_L_GREY = 63940;
     static constexpr int32_t FIREPLACECOOKINGPOT_DEEPWALL = 63941;
+    static constexpr int32_t XMAS26_DECORATION_BOX_MULTI_4_2 = 63942;
+    static constexpr int32_t XMAS26_PRESENT_BOX_MULTI = 63943;
+    static constexpr int32_t XMAS26_PRESENT_BOX = 63944;
+    static constexpr int32_t XMAS26_PRESENT_BOX_OPEN = 63945;
+    static constexpr int32_t GRAVEYARD_CAVE_SHIPWRECK04_OFFSET01_INACTIVE = 63946;
 
     template <typename Self = ObjectID>
     static constexpr std::span<const Entry> entries() {

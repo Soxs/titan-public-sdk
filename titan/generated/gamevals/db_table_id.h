@@ -168,6 +168,7 @@ struct DBTableID final {
     static constexpr int32_t TFA_STATS_ROW = 265;
     static constexpr int32_t ALTERNATE_PRAYERS = 270;
     static constexpr int32_t UI_HIGHLIGHTING_FX_SINGLE_PULSE = 271;
+    static constexpr int32_t BROADCAST = 275;
 
     struct Quest final {
         Quest() = delete;
@@ -3013,6 +3014,10 @@ struct DBTableID final {
             static constexpr int32_t TFA_CAPE_T3 = 17016;
             static constexpr int32_t TFA_CAPE_T4 = 17017;
             static constexpr int32_t TFA_CAPE_T5 = 17018;
+            static constexpr int32_t XMAS26_WRAPPING_PAPER = 17365;
+            static constexpr int32_t XMAS26_WRAPPING_PAPER_2 = 17366;
+            static constexpr int32_t XMAS26_WRAPPING_PAPER_3 = 17367;
+            static constexpr int32_t XMAS26_WRAPPING_PAPER_4 = 17368;
         };
     };
 
@@ -3055,6 +3060,11 @@ struct DBTableID final {
             static constexpr int32_t COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_1 = 5196;
             static constexpr int32_t COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_2 = 5197;
             static constexpr int32_t COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_3 = 5198;
+            static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1 = 17371;
+            static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2 = 17372;
+            static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3 = 17373;
+            static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4 = 17374;
+            static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5 = 17375;
         };
     };
 
@@ -10539,6 +10549,15 @@ struct DBTableID final {
         static constexpr int32_t COL_USE_GLOBAL_TIME = 1;
         static constexpr int32_t COL_START_DURATION = 2;
         static constexpr int32_t COL_END_DURATION = 3;
+    };
+
+    struct Broadcast final {
+        Broadcast() = delete;
+        static constexpr int32_t ID = 275;
+        static constexpr int32_t COL_PRE_AMBLE = 0;
+        static constexpr int32_t COL_COLOUR = 1;
+        static constexpr int32_t COL_WORLD_FLAG = 2;
+        static constexpr int32_t COL_TIME = 3;
     };
 
     template <typename Self = DBTableID>

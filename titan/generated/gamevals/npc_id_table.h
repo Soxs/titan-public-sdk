@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 17003> kNpcIDEntries = {{
+inline constexpr std::array<Entry, 17026> kNpcIDEntries = {{
     {0, "FARMING_TOOLS_LEPRECHAUN", "Tool Leprechaun", "npctypes"},
     {1, "MOLANISK", "Molanisk", "npctypes"},
     {2, "SLAYER_ABBERANT_SPECTRE_1", "Aberrant spectre", "npctypes"},
@@ -9754,7 +9754,7 @@ inline constexpr std::array<Entry, 17003> kNpcIDEntries = {{
     {9746, "DARKM_AUCTIONEER", "darkm_auctioneer", "npctypes"},
     {9747, "DARKM_RUBBISH", "darkm_rubbish", "npctypes"},
     {9748, "DARKM_BROOM", "darkm_broom", "npctypes"},
-    {9749, "DARKM_BLOODVELD_PET", "16! +? 353 Frank", "npctypes"},
+    {9749, "DARKM_BLOODVELD_PET", "Frank", "npctypes"},
     {9750, "DARKM_BUYER_1", "darkm_buyer_1", "npctypes"},
     {9751, "DARKM_BUYER_2", "darkm_buyer_2", "npctypes"},
     {9752, "DARKM_BUYER_3", "darkm_buyer_3", "npctypes"},
@@ -17010,6 +17010,29 @@ inline constexpr std::array<Entry, 17003> kNpcIDEntries = {{
     {17002, "PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_RANGED_THAN_MAGIC", "Kasper", "npctypes"},
     {17003, "PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MAGIC_THAN_RANGED", "Kasper", "npctypes"},
     {17004, "TFA_SMORK_BASE", "tfa_smork_base", "npctypes"},
+    {17005, "XMAS26_ANTI_SANTA_START_MULTI", "xmas26_anti_santa_start_multi", "npctypes"},
+    {17006, "XMAS26_ANTI_SANTA_COAL_SACK", "Anti-Santa", "npctypes"},
+    {17007, "XMAS26_ANTI_SANTA_PRESENTS_SACK", "Anti-Santa", "npctypes"},
+    {17008, "XMAS26_ANTI_SANTA_DECORATING_MULTI", "xmas26_anti_santa_decorating_multi", "npctypes"},
+    {17009, "XMAS26_ANTI_SANTA_HOUSE_MULTI", "xmas26_anti_santa_house_multi", "npctypes"},
+    {17010, "XMAS26_ANTI_SANTA_MINION_CONVERSATION_MULTI", "xmas26_anti_santa_minion_conversation_multi", "npctypes"},
+    {17011, "XMAS26_ANTI_SANTA_PRESENTS_BOX_MULTI", "xmas26_anti_santa_presents_box_multi", "npctypes"},
+    {17012, "XMAS26_CHILD_1", "Felix", "npctypes"},
+    {17013, "XMAS26_CHILD_2", "Madeline", "npctypes"},
+    {17014, "XMAS26_CHILD_3", "Roland", "npctypes"},
+    {17015, "XMAS26_CHILD_NOT_MOO_MULTI", "xmas26_child_not_moo_multi", "npctypes"},
+    {17016, "XMAS26_CHILD_NOT_MOO", "Angela", "npctypes"},
+    {17017, "XMAS26_CHILD_MOO_MULTI", "xmas26_child_moo_multi", "npctypes"},
+    {17018, "XMAS26_CHILD_MOO", "Angela", "npctypes"},
+    {17019, "XMAS26_MINION_CRAB_MULTI", "xmas26_minion_crab_multi", "npctypes"},
+    {17020, "XMAS26_MINION_CRAB", "Crab Minion", "npctypes"},
+    {17021, "XMAS26_MINION_SPIDER_MULTI", "xmas26_minion_spider_multi", "npctypes"},
+    {17022, "XMAS26_MINION_SPIDER", "Spider Minion", "npctypes"},
+    {17023, "XMAS26_MINION_ICEFIEND_MULTI", "xmas26_minion_icefiend_multi", "npctypes"},
+    {17024, "XMAS26_MINION_ICEFIEND", "Icefiend", "npctypes"},
+    {17025, "XMAS26_MINION_ICEFIEND_CUTSCENE", "Icefiend", "npctypes"},
+    {17026, "XMAS26_MINION_SPIDER_CUTSCENE", "Ice spider", "npctypes"},
+    {17027, "XMAS26_MINION_CRAB_CUTSCENE", "Frost Crab", "npctypes"},
 }};
 
 template <>

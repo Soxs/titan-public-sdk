@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 13930> kVarbitIDEntries = {{
+inline constexpr std::array<Entry, 13948> kVarbitIDEntries = {{
     {0, "TROLL_FREED_EADGAR", "troll_freed_eadgar", "varbittypes"},
     {1, "TROLL_OPENED_BACK_EXIT", "troll_opened_back_exit", "varbittypes"},
     {2, "TROLL_ENTERED_STRONGHOLD", "troll_entered_stronghold", "varbittypes"},
@@ -11321,6 +11321,24 @@ inline constexpr std::array<Entry, 13930> kVarbitIDEntries = {{
     {16992, "PVPTUT_SCORE_VENGEANCE_STAGE", "pvptut_score_vengeance_stage", "varbittypes"},
     {16994, "SCRAMBLED_EGG_VIS", "scrambled_egg_vis", "varbittypes"},
     {16995, "SCRAMBLED_NAILS_GIVEN", "scrambled_nails_given", "varbittypes"},
+    {16997, "SETTINGS_MOBILE_NATIVE_NOTIFICATIONS_FEATURE_ENABLED", "settings_mobile_native_notifications_feature_enabled", "varbittypes"},
+    {16998, "SETTINGS_MOBILE_NATIVE_NOTIFICATIONS_ENABLED", "settings_mobile_native_notifications_enabled", "varbittypes"},
+    {16999, "SETTINGS_MOBILE_NATIVE_NOTIFICATIONS_SUBSCRIBED", "settings_mobile_native_notifications_subscribed", "varbittypes"},
+    {17000, "XMAS26_MAIN", "xmas26_main", "varbittypes"},
+    {17001, "XMAS26_PRESENT_1", "xmas26_present_1", "varbittypes"},
+    {17002, "XMAS26_PRESENT_2", "xmas26_present_2", "varbittypes"},
+    {17003, "XMAS26_PRESENT_3", "xmas26_present_3", "varbittypes"},
+    {17004, "XMAS26_ANTI_SANTA_VARROCK_SQUARE", "xmas26_anti_santa_varrock_square", "varbittypes"},
+    {17005, "XMAS26_DECORATION_1", "xmas26_decoration_1", "varbittypes"},
+    {17006, "XMAS26_DECORATION_2", "xmas26_decoration_2", "varbittypes"},
+    {17007, "XMAS26_DECORATION_3", "xmas26_decoration_3", "varbittypes"},
+    {17008, "XMAS26_DECORATION_4", "xmas26_decoration_4", "varbittypes"},
+    {17009, "XMAS26_MINION_1", "xmas26_minion_1", "varbittypes"},
+    {17010, "XMAS26_MINION_2", "xmas26_minion_2", "varbittypes"},
+    {17011, "XMAS26_MINION_3", "xmas26_minion_3", "varbittypes"},
+    {17012, "XMAS26_ANTI_SANTA_PRESENTS", "xmas26_anti_santa_presents", "varbittypes"},
+    {17013, "XMAS26_ANTI_SANTA_HOUSE", "xmas26_anti_santa_house", "varbittypes"},
+    {17014, "XMAS26_ANTI_SANTA_STOPPING_MINIONS", "xmas26_anti_santa_stopping_minions", "varbittypes"},
     {17219, "SLAYER_LONGER_CUSTODIANS", "slayer_longer_custodians", "varbittypes"},
     {17223, "GEMSTONE_CRAB_INTRO", "gemstone_crab_intro", "varbittypes"},
     {17224, "TLATI_LOST_LOVER_XILO", "tlati_lost_lover_xilo", "varbittypes"},

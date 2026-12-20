@@ -17015,6 +17015,29 @@ struct NpcID final {
     static constexpr int32_t PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_RANGED_THAN_MAGIC = 17002;
     static constexpr int32_t PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MAGIC_THAN_RANGED = 17003;
     static constexpr int32_t TFA_SMORK_BASE = 17004;
+    static constexpr int32_t XMAS26_ANTI_SANTA_START_MULTI = 17005;
+    static constexpr int32_t XMAS26_ANTI_SANTA_COAL_SACK = 17006;
+    static constexpr int32_t XMAS26_ANTI_SANTA_PRESENTS_SACK = 17007;
+    static constexpr int32_t XMAS26_ANTI_SANTA_DECORATING_MULTI = 17008;
+    static constexpr int32_t XMAS26_ANTI_SANTA_HOUSE_MULTI = 17009;
+    static constexpr int32_t XMAS26_ANTI_SANTA_MINION_CONVERSATION_MULTI = 17010;
+    static constexpr int32_t XMAS26_ANTI_SANTA_PRESENTS_BOX_MULTI = 17011;
+    static constexpr int32_t XMAS26_CHILD_1 = 17012;
+    static constexpr int32_t XMAS26_CHILD_2 = 17013;
+    static constexpr int32_t XMAS26_CHILD_3 = 17014;
+    static constexpr int32_t XMAS26_CHILD_NOT_MOO_MULTI = 17015;
+    static constexpr int32_t XMAS26_CHILD_NOT_MOO = 17016;
+    static constexpr int32_t XMAS26_CHILD_MOO_MULTI = 17017;
+    static constexpr int32_t XMAS26_CHILD_MOO = 17018;
+    static constexpr int32_t XMAS26_MINION_CRAB_MULTI = 17019;
+    static constexpr int32_t XMAS26_MINION_CRAB = 17020;
+    static constexpr int32_t XMAS26_MINION_SPIDER_MULTI = 17021;
+    static constexpr int32_t XMAS26_MINION_SPIDER = 17022;
+    static constexpr int32_t XMAS26_MINION_ICEFIEND_MULTI = 17023;
+    static constexpr int32_t XMAS26_MINION_ICEFIEND = 17024;
+    static constexpr int32_t XMAS26_MINION_ICEFIEND_CUTSCENE = 17025;
+    static constexpr int32_t XMAS26_MINION_SPIDER_CUTSCENE = 17026;
+    static constexpr int32_t XMAS26_MINION_CRAB_CUTSCENE = 17027;
 
     template <typename Self = NpcID>
     static constexpr std::span<const Entry> entries() {

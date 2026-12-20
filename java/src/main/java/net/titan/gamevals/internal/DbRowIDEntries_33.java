@@ -305,6 +305,17 @@ final class DbRowIDEntries_33 {
             new GamevalEntry(17361, "SAILING_BOAT_TRIM_GRAVEYARD", "sailing_boat_trim_graveyard", "rowtypes"),
             new GamevalEntry(17362, "SAILING_DOCK_THE_GRAVEYARD", "sailing_dock_the_graveyard", "rowtypes"),
             new GamevalEntry(17363, "PVPTUT_VENGEANCE", "pvptut_vengeance", "rowtypes"),
+            new GamevalEntry(17364, "BROADCAST_HC_GROUPING_SCHEDULE", "broadcast_hc_grouping_schedule", "rowtypes"),
+            new GamevalEntry(17365, "XMAS26_WRAPPING_PAPER", "xmas26_wrapping_paper", "rowtypes"),
+            new GamevalEntry(17366, "XMAS26_WRAPPING_PAPER_2", "xmas26_wrapping_paper_2", "rowtypes"),
+            new GamevalEntry(17367, "XMAS26_WRAPPING_PAPER_3", "xmas26_wrapping_paper_3", "rowtypes"),
+            new GamevalEntry(17368, "XMAS26_WRAPPING_PAPER_4", "xmas26_wrapping_paper_4", "rowtypes"),
+            new GamevalEntry(17370, "XMAS26_COMBINATION_LOCK_DATASET_ALPHABETIC", "xmas26_combination_lock_dataset_alphabetic", "rowtypes"),
+            new GamevalEntry(17371, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1", "xmas26_combination_lock_values_alphabetic_1", "rowtypes"),
+            new GamevalEntry(17372, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2", "xmas26_combination_lock_values_alphabetic_2", "rowtypes"),
+            new GamevalEntry(17373, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3", "xmas26_combination_lock_values_alphabetic_3", "rowtypes"),
+            new GamevalEntry(17374, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4", "xmas26_combination_lock_values_alphabetic_4", "rowtypes"),
+            new GamevalEntry(17375, "XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5", "xmas26_combination_lock_values_alphabetic_5", "rowtypes"),
         };
     }
 

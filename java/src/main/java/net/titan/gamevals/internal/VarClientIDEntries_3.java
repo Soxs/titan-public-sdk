@@ -71,6 +71,7 @@ final class VarClientIDEntries_3 {
             new GamevalEntry(1594, "DISPLAYNAME_MENU_KICKOUTTIME", "displayname_menu_kickouttime", "varctypes"),
             new GamevalEntry(1595, "DISPLAYNAME_MENU_CHANGEDNAME", "displayname_menu_changedname", "varctypes"),
             new GamevalEntry(1596, "TUTORIAL_NAME_INPUT_LISTENING", "tutorial_name_input_listening", "varctypes"),
+            new GamevalEntry(1597, "CLIENT_SERVER_REGION", "client_server_region", "varctypes"),
         };
     }
 

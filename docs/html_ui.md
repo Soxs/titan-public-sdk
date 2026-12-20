@@ -278,6 +278,13 @@ Publishing a transient while inactive returns false in C++/JS and
 Store durable UI facts
 in canonical state, not in transient messages.
 
+After a burst of page actions the controller immediately requests the latest
+state. During sustained input the usual polling deadline still applies so
+neither input nor state updates starve. Asynchronous work can finish later.
+An action acknowledgement alone cannot tell a page that the operation
+succeeded. When the client admits a reply it retains the bounded MessagePack
+bytes for the pipe, including the original binary bundle resources.
+
 Opening a panel, switching identity, or reactivating after reload establishes a
 fresh activation. Activation changes discard transients and replay canonical
 state; repeating the same activation is an idempotent retry. Acknowledgements
@@ -454,6 +461,14 @@ The controller keeps a single active HTML sidebar. The game process uploads and
 composites overlay frames; it contains no HTML engine. The target duplicates a
 controller-owned read-only mapping only after accepting the current command;
 dropped asynchronous IPC commands therefore create no remote handles.
+
+Local sidebars and controller pages take their frames directly from the host
+poll. They skip the second, double-buffered mapping and a full pixel copy on
+each repaint. Game overlays and Home previews keep their read-only mappings.
+Admission still charges the conservative full allocation for every view.
+The broker services each helper's own views and parks on the command event
+when no views, helpers or hidden opens remain. A hidden activation still has
+its suspension deadline.
 
 The broker worker converts new frames to the straight alpha expected by the
 existing ImGui pipelines before publication. Overlay clients advertise support
@@ -716,6 +731,11 @@ ctest --test-dir build-scratch/html-contracts -C Release --output-on-failure
 
 npm.cmd run typecheck
 node tests/html_ui_js_tests.cjs
+node tests/world_hopper_html_ui_tests.cjs
+node plugins/account_maker/tests/ui/panel_tests.cjs
+node plugins/ai_master/tests/ui/panel_tests.cjs
+node plugins/test_gauntlet/tools/hud_tests.cjs
+node plugins/titan_tears_of_guthix/hud_test.cjs
 python tests/native_dev_loop_tests.py
 python tests/native_runtime_build_scope_tests.py
 python tests/native_template_setup_tests.py
@@ -723,6 +743,16 @@ python tests/native_dev_scripts_tests.py
 python tests/native_stage_lock_tests.py
 python tests/native_stage_cleanup_tests.py
 python tests/public_sdk_export_tests.py
+```
+
+For offline Chromium coverage, make the Playwright package available to Node.
+Set `TITAN_TEST_BROWSER` to a local Chromium executable if Playwright's browser
+is unavailable. These tests serve packaged resources from memory and use
+synthetic snapshots, with no game or account required.
+
+```powershell
+node tests/html_plugin_updates_tests.cjs
+node tests/titan_trip_panels_tests.cjs
 ```
 
 The manual retained UI target requires an existing pre-HTML Titan Fletcher DLL;

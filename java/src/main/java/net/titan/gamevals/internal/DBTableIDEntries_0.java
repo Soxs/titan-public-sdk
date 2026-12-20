@@ -166,6 +166,7 @@ final class DBTableIDEntries_0 {
             new GamevalEntry(265, "TFA_STATS_ROW", "tfa_stats_row", "tabletypes"),
             new GamevalEntry(270, "ALTERNATE_PRAYERS", "alternate_prayers", "tabletypes"),
             new GamevalEntry(271, "UI_HIGHLIGHTING_FX_SINGLE_PULSE", "ui_highlighting_fx_single_pulse", "tabletypes"),
+            new GamevalEntry(275, "BROADCAST", "broadcast", "tabletypes"),
         };
     }
 

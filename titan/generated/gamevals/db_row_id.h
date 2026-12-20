@@ -15773,6 +15773,17 @@ struct DbRowID final {
     static constexpr int32_t SAILING_BOAT_TRIM_GRAVEYARD = 17361;
     static constexpr int32_t SAILING_DOCK_THE_GRAVEYARD = 17362;
     static constexpr int32_t PVPTUT_VENGEANCE = 17363;
+    static constexpr int32_t BROADCAST_HC_GROUPING_SCHEDULE = 17364;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER = 17365;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER_2 = 17366;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER_3 = 17367;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER_4 = 17368;
+    static constexpr int32_t XMAS26_COMBINATION_LOCK_DATASET_ALPHABETIC = 17370;
+    static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1 = 17371;
+    static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2 = 17372;
+    static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3 = 17373;
+    static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4 = 17374;
+    static constexpr int32_t XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5 = 17375;
 
     template <typename Self = DbRowID>
     static constexpr std::span<const Entry> entries() {

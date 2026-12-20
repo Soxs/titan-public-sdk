@@ -31,7 +31,7 @@ final class NpcIDEntries_19 {
             new GamevalEntry(9746, "DARKM_AUCTIONEER", "darkm_auctioneer", "npctypes"),
             new GamevalEntry(9747, "DARKM_RUBBISH", "darkm_rubbish", "npctypes"),
             new GamevalEntry(9748, "DARKM_BROOM", "darkm_broom", "npctypes"),
-            new GamevalEntry(9749, "DARKM_BLOODVELD_PET", "16! +? 353 Frank", "npctypes"),
+            new GamevalEntry(9749, "DARKM_BLOODVELD_PET", "Frank", "npctypes"),
             new GamevalEntry(9750, "DARKM_BUYER_1", "darkm_buyer_1", "npctypes"),
             new GamevalEntry(9751, "DARKM_BUYER_2", "darkm_buyer_2", "npctypes"),
             new GamevalEntry(9752, "DARKM_BUYER_3", "darkm_buyer_3", "npctypes"),

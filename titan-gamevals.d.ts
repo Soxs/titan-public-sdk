@@ -34617,6 +34617,25 @@ declare namespace titan {
             readonly GRAVEYARD_TREASURE_NOTE_PENGUIN: 35074;
             readonly GRAVEYARD_TREASURE_NOTE_MINE: 35075;
             readonly GRAVEYARD_EXPLORATION_NOTE_SKELETON: 35076;
+            readonly XMAS26_PRESENT_1: 35077;
+            readonly XMAS26_PRESENT_2: 35078;
+            readonly XMAS26_PRESENT_3: 35079;
+            readonly XMAS26_SANTAS_LETTER: 35080;
+            readonly XMAS26_MAGIC_DUST: 35081;
+            readonly XMAS26_CHOCCHIP_CRUNCHIES: 35082;
+            readonly PLACEHOLDER_XMAS26_CHOCCHIP_CRUNCHIES: 35083;
+            readonly XMAS26_WRAPPING_PAPER: 35084;
+            readonly PLACEHOLDER_XMAS26_WRAPPING_PAPER: 35085;
+            readonly XMAS26_WRAPPING_PAPER_2: 35086;
+            readonly PLACEHOLDER_XMAS26_WRAPPING_PAPER_2: 35087;
+            readonly XMAS26_WRAPPING_PAPER_3: 35088;
+            readonly PLACEHOLDER_XMAS26_WRAPPING_PAPER_3: 35089;
+            readonly XMAS26_WRAPPING_PAPER_4: 35090;
+            readonly PLACEHOLDER_XMAS26_WRAPPING_PAPER_4: 35091;
+            readonly XMAS26_SLEEPY_PYJAMAS_TOP: 35092;
+            readonly PLACEHOLDER_XMAS26_SLEEPY_PYJAMAS_TOP: 35093;
+            readonly XMAS26_SLEEPY_PYJAMAS_BOTTOMS: 35094;
+            readonly PLACEHOLDER_XMAS26_SLEEPY_PYJAMAS_BOTTOMS: 35095;
             byId(id: number): GamevalEntry | null;
         };
         readonly NpcID: {
@@ -51623,6 +51642,29 @@ declare namespace titan {
             readonly PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_RANGED_THAN_MAGIC: 17002;
             readonly PVPTUT_VENGEANCE_EXTENDED_NPC_MORE_MAGIC_THAN_RANGED: 17003;
             readonly TFA_SMORK_BASE: 17004;
+            readonly XMAS26_ANTI_SANTA_START_MULTI: 17005;
+            readonly XMAS26_ANTI_SANTA_COAL_SACK: 17006;
+            readonly XMAS26_ANTI_SANTA_PRESENTS_SACK: 17007;
+            readonly XMAS26_ANTI_SANTA_DECORATING_MULTI: 17008;
+            readonly XMAS26_ANTI_SANTA_HOUSE_MULTI: 17009;
+            readonly XMAS26_ANTI_SANTA_MINION_CONVERSATION_MULTI: 17010;
+            readonly XMAS26_ANTI_SANTA_PRESENTS_BOX_MULTI: 17011;
+            readonly XMAS26_CHILD_1: 17012;
+            readonly XMAS26_CHILD_2: 17013;
+            readonly XMAS26_CHILD_3: 17014;
+            readonly XMAS26_CHILD_NOT_MOO_MULTI: 17015;
+            readonly XMAS26_CHILD_NOT_MOO: 17016;
+            readonly XMAS26_CHILD_MOO_MULTI: 17017;
+            readonly XMAS26_CHILD_MOO: 17018;
+            readonly XMAS26_MINION_CRAB_MULTI: 17019;
+            readonly XMAS26_MINION_CRAB: 17020;
+            readonly XMAS26_MINION_SPIDER_MULTI: 17021;
+            readonly XMAS26_MINION_SPIDER: 17022;
+            readonly XMAS26_MINION_ICEFIEND_MULTI: 17023;
+            readonly XMAS26_MINION_ICEFIEND: 17024;
+            readonly XMAS26_MINION_ICEFIEND_CUTSCENE: 17025;
+            readonly XMAS26_MINION_SPIDER_CUTSCENE: 17026;
+            readonly XMAS26_MINION_CRAB_CUTSCENE: 17027;
             byId(id: number): GamevalEntry | null;
         };
         readonly ObjectID: {
@@ -115132,7 +115174,13 @@ declare namespace titan {
             readonly GRAVEYARD_POR_OBSTACLE_1: 63571;
             readonly GRAVEYARD_POR_OBSTACLE_2: 63572;
             readonly GRAVEYARD_POR_OBSTACLE_3: 63573;
+            readonly XMAS26_DECORATION_BOX: 63574;
+            readonly XMAS26_DECORATION_BOX_MULTI_1: 63575;
+            readonly XMAS26_DECORATION_BOX_MULTI_2: 63576;
             readonly GRAVEYARD_POR_OBSTACLE_7: 63577;
+            readonly XMAS26_DECORATION_BOX_MULTI_3: 63578;
+            readonly XMAS26_DECORATION_BOX_MULTI_3_1: 63579;
+            readonly XMAS26_DECORATION_BOX_MULTI_3_2: 63580;
             readonly GRAVEYARD_POR_OBSTACLE_11: 63581;
             readonly GRAVEYARD_POR_OBSTACLE_12: 63582;
             readonly GRAVEYARD_POR_COURSE_END: 63583;
@@ -115141,11 +115189,13 @@ declare namespace titan {
             readonly GRAVEYARD_POR_OBSTACLE_7B_FAST: 63586;
             readonly GRAVEYARD_POR_OBSTACLE_7C_FAST: 63587;
             readonly GRAVEYARD_POR_OBSTACLE_7D_FAST: 63588;
+            readonly XMAS26_DECORATION_BOX_MULTI_4: 63589;
             readonly GRAVEYARD_POR_OBSTACLE_11A_FAST: 63590;
             readonly GRAVEYARD_POR_OBSTACLE_11B_FAST: 63591;
             readonly GRAVEYARD_POR_OBSTACLE_11C_FAST: 63592;
             readonly GRAVEYARD_POR_OBSTACLE_11_ADVANCED: 63593;
             readonly GRAVEYARD_POR_OBSTACLE_12_FAST: 63594;
+            readonly XMAS26_DECORATION_BOX_MULTI_4_1: 63595;
             readonly GRAVEYARD_POR_STEPPINGSTONE_CLICK_LARGE: 63596;
             readonly GRAVEYARD_POR_SECRET_CLICKBOX: 63597;
             readonly GRAVEYARD_POR_SECRET_GUIDANCE: 63598;
@@ -115492,6 +115542,11 @@ declare namespace titan {
             readonly ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_GREY: 63939;
             readonly ROOFTOP_FOOTPRINTS_DIAGONAL_FALLOFF_L_GREY: 63940;
             readonly FIREPLACECOOKINGPOT_DEEPWALL: 63941;
+            readonly XMAS26_DECORATION_BOX_MULTI_4_2: 63942;
+            readonly XMAS26_PRESENT_BOX_MULTI: 63943;
+            readonly XMAS26_PRESENT_BOX: 63944;
+            readonly XMAS26_PRESENT_BOX_OPEN: 63945;
+            readonly GRAVEYARD_CAVE_SHIPWRECK04_OFFSET01_INACTIVE: 63946;
             byId(id: number): GamevalEntry | null;
         };
         readonly VarbitID: {
@@ -126809,6 +126864,24 @@ declare namespace titan {
             readonly PVPTUT_SCORE_VENGEANCE_STAGE: 16992;
             readonly SCRAMBLED_EGG_VIS: 16994;
             readonly SCRAMBLED_NAILS_GIVEN: 16995;
+            readonly SETTINGS_MOBILE_NATIVE_NOTIFICATIONS_FEATURE_ENABLED: 16997;
+            readonly SETTINGS_MOBILE_NATIVE_NOTIFICATIONS_ENABLED: 16998;
+            readonly SETTINGS_MOBILE_NATIVE_NOTIFICATIONS_SUBSCRIBED: 16999;
+            readonly XMAS26_MAIN: 17000;
+            readonly XMAS26_PRESENT_1: 17001;
+            readonly XMAS26_PRESENT_2: 17002;
+            readonly XMAS26_PRESENT_3: 17003;
+            readonly XMAS26_ANTI_SANTA_VARROCK_SQUARE: 17004;
+            readonly XMAS26_DECORATION_1: 17005;
+            readonly XMAS26_DECORATION_2: 17006;
+            readonly XMAS26_DECORATION_3: 17007;
+            readonly XMAS26_DECORATION_4: 17008;
+            readonly XMAS26_MINION_1: 17009;
+            readonly XMAS26_MINION_2: 17010;
+            readonly XMAS26_MINION_3: 17011;
+            readonly XMAS26_ANTI_SANTA_PRESENTS: 17012;
+            readonly XMAS26_ANTI_SANTA_HOUSE: 17013;
+            readonly XMAS26_ANTI_SANTA_STOPPING_MINIONS: 17014;
             readonly SLAYER_LONGER_CUSTODIANS: 17219;
             readonly GEMSTONE_CRAB_INTRO: 17223;
             readonly TLATI_LOST_LOVER_XILO: 17224;
@@ -133740,6 +133813,8 @@ declare namespace titan {
             readonly GRAVEYARD_SECONDARY: 6269;
             readonly ROOFTOP_GENERAL: 6270;
             readonly TUTORIAL_MOBILE_INPUT: 6273;
+            readonly DATE_RUNEDAY: 6275;
+            readonly XMAS26: 6276;
             byId(id: number): GamevalEntry | null;
         };
         readonly VarClientID: {
@@ -135340,6 +135415,7 @@ declare namespace titan {
             readonly DISPLAYNAME_MENU_KICKOUTTIME: 1594;
             readonly DISPLAYNAME_MENU_CHANGEDNAME: 1595;
             readonly TUTORIAL_NAME_INPUT_LISTENING: 1596;
+            readonly CLIENT_SERVER_REGION: 1597;
             byId(id: number): GamevalEntry | null;
         };
         readonly DBTableID: {
@@ -135499,6 +135575,7 @@ declare namespace titan {
             readonly TFA_STATS_ROW: 265;
             readonly ALTERNATE_PRAYERS: 270;
             readonly UI_HIGHLIGHTING_FX_SINGLE_PULSE: 271;
+            readonly BROADCAST: 275;
             readonly Quest: {
                 readonly ID: 0;
                 readonly COL_ID: 0;
@@ -138234,6 +138311,10 @@ declare namespace titan {
                     readonly TFA_CAPE_T3: 17016;
                     readonly TFA_CAPE_T4: 17017;
                     readonly TFA_CAPE_T5: 17018;
+                    readonly XMAS26_WRAPPING_PAPER: 17365;
+                    readonly XMAS26_WRAPPING_PAPER_2: 17366;
+                    readonly XMAS26_WRAPPING_PAPER_3: 17367;
+                    readonly XMAS26_WRAPPING_PAPER_4: 17368;
                 };
             };
             readonly CombinationLockDataset: {
@@ -138268,6 +138349,11 @@ declare namespace titan {
                     readonly COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_1: 5196;
                     readonly COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_2: 5197;
                     readonly COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_3: 5198;
+                    readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1: 17371;
+                    readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2: 17372;
+                    readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3: 17373;
+                    readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4: 17374;
+                    readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5: 17375;
                 };
             };
             readonly HairStyles: {
@@ -145448,6 +145534,13 @@ declare namespace titan {
                 readonly COL_USE_GLOBAL_TIME: 1;
                 readonly COL_START_DURATION: 2;
                 readonly COL_END_DURATION: 3;
+            };
+            readonly Broadcast: {
+                readonly ID: 275;
+                readonly COL_PRE_AMBLE: 0;
+                readonly COL_COLOUR: 1;
+                readonly COL_WORLD_FLAG: 2;
+                readonly COL_TIME: 3;
             };
             byId(id: number): GamevalEntry | null;
         };
@@ -161213,6 +161306,17 @@ declare namespace titan {
             readonly SAILING_BOAT_TRIM_GRAVEYARD: 17361;
             readonly SAILING_DOCK_THE_GRAVEYARD: 17362;
             readonly PVPTUT_VENGEANCE: 17363;
+            readonly BROADCAST_HC_GROUPING_SCHEDULE: 17364;
+            readonly XMAS26_WRAPPING_PAPER: 17365;
+            readonly XMAS26_WRAPPING_PAPER_2: 17366;
+            readonly XMAS26_WRAPPING_PAPER_3: 17367;
+            readonly XMAS26_WRAPPING_PAPER_4: 17368;
+            readonly XMAS26_COMBINATION_LOCK_DATASET_ALPHABETIC: 17370;
+            readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1: 17371;
+            readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2: 17372;
+            readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3: 17373;
+            readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4: 17374;
+            readonly XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5: 17375;
             byId(id: number): GamevalEntry | null;
         };
         readonly QuestID: {

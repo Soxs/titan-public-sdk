@@ -2911,6 +2911,10 @@ public final class DBTableID
             public static final int TFA_CAPE_T3 = 17016;
             public static final int TFA_CAPE_T4 = 17017;
             public static final int TFA_CAPE_T5 = 17018;
+            public static final int XMAS26_WRAPPING_PAPER = 17365;
+            public static final int XMAS26_WRAPPING_PAPER_2 = 17366;
+            public static final int XMAS26_WRAPPING_PAPER_3 = 17367;
+            public static final int XMAS26_WRAPPING_PAPER_4 = 17368;
         }
     }
 
@@ -2957,6 +2961,11 @@ public final class DBTableID
             public static final int COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_1 = 5196;
             public static final int COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_2 = 5197;
             public static final int COMBINATION_LOCK_VALUES_VMQ4_JANUS_LOCK_3 = 5198;
+            public static final int XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_1 = 17371;
+            public static final int XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_2 = 17372;
+            public static final int XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_3 = 17373;
+            public static final int XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_4 = 17374;
+            public static final int XMAS26_COMBINATION_LOCK_VALUES_ALPHABETIC_5 = 17375;
         }
     }
 
@@ -10593,6 +10602,16 @@ public final class DBTableID
         public static final int COL_USE_GLOBAL_TIME = 1;
         public static final int COL_START_DURATION = 2;
         public static final int COL_END_DURATION = 3;
+    }
+
+    public static final class Broadcast {
+        private Broadcast() {}
+
+        public static final int ID = 275;
+        public static final int COL_PRE_AMBLE = 0;
+        public static final int COL_COLOUR = 1;
+        public static final int COL_WORLD_FLAG = 2;
+        public static final int COL_TIME = 3;
     }
 
     public static GamevalEntry[] entries() { return DBTableIDEntries.entries(); }

@@ -126,6 +126,8 @@ final class VarPlayerIDEntries_12 {
             new GamevalEntry(6269, "GRAVEYARD_SECONDARY", "graveyard_secondary", "varptypes"),
             new GamevalEntry(6270, "ROOFTOP_GENERAL", "rooftop_general", "varptypes"),
             new GamevalEntry(6273, "TUTORIAL_MOBILE_INPUT", "tutorial_mobile_input", "varptypes"),
+            new GamevalEntry(6275, "DATE_RUNEDAY", "date_runeday", "varptypes"),
+            new GamevalEntry(6276, "XMAS26", "xmas26", "varptypes"),
         };
     }
 

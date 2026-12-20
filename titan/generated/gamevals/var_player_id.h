@@ -3284,6 +3284,8 @@ struct VarPlayerID final {
     static constexpr int32_t GRAVEYARD_SECONDARY = 6269;
     static constexpr int32_t ROOFTOP_GENERAL = 6270;
     static constexpr int32_t TUTORIAL_MOBILE_INPUT = 6273;
+    static constexpr int32_t DATE_RUNEDAY = 6275;
+    static constexpr int32_t XMAS26 = 6276;
 
     template <typename Self = VarPlayerID>
     static constexpr std::span<const Entry> entries() {

@@ -34607,6 +34607,25 @@ struct ItemID final {
     static constexpr int32_t GRAVEYARD_TREASURE_NOTE_PENGUIN = 35074;
     static constexpr int32_t GRAVEYARD_TREASURE_NOTE_MINE = 35075;
     static constexpr int32_t GRAVEYARD_EXPLORATION_NOTE_SKELETON = 35076;
+    static constexpr int32_t XMAS26_PRESENT_1 = 35077;
+    static constexpr int32_t XMAS26_PRESENT_2 = 35078;
+    static constexpr int32_t XMAS26_PRESENT_3 = 35079;
+    static constexpr int32_t XMAS26_SANTAS_LETTER = 35080;
+    static constexpr int32_t XMAS26_MAGIC_DUST = 35081;
+    static constexpr int32_t XMAS26_CHOCCHIP_CRUNCHIES = 35082;
+    static constexpr int32_t PLACEHOLDER_XMAS26_CHOCCHIP_CRUNCHIES = 35083;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER = 35084;
+    static constexpr int32_t PLACEHOLDER_XMAS26_WRAPPING_PAPER = 35085;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER_2 = 35086;
+    static constexpr int32_t PLACEHOLDER_XMAS26_WRAPPING_PAPER_2 = 35087;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER_3 = 35088;
+    static constexpr int32_t PLACEHOLDER_XMAS26_WRAPPING_PAPER_3 = 35089;
+    static constexpr int32_t XMAS26_WRAPPING_PAPER_4 = 35090;
+    static constexpr int32_t PLACEHOLDER_XMAS26_WRAPPING_PAPER_4 = 35091;
+    static constexpr int32_t XMAS26_SLEEPY_PYJAMAS_TOP = 35092;
+    static constexpr int32_t PLACEHOLDER_XMAS26_SLEEPY_PYJAMAS_TOP = 35093;
+    static constexpr int32_t XMAS26_SLEEPY_PYJAMAS_BOTTOMS = 35094;
+    static constexpr int32_t PLACEHOLDER_XMAS26_SLEEPY_PYJAMAS_BOTTOMS = 35095;
 
     template <typename Self = ItemID>
     static constexpr std::span<const Entry> entries() {

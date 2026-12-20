@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.titan",
+    "module": "titan-authorization",
+    "version": "0.2.29",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "titan-authorization-0.2.29.jar",
+          "url": "titan-authorization-0.2.29.jar",
+          "size": 51399,
+          "sha512": "a0e5d21827eaa188746fe806890a533cb95be5fc91445df97b99779d4d95b361b6dc069e687cd8eabcca8fb2643b52b97399edc74c36e13d9aefa6acfd380d65",
+          "sha256": "8c6f0bb7c4044b77c733ff1dd2b34e8c93d9594ad8ec3771559737d9fa6cb694",
+          "sha1": "dbe034c8491ce3709cd16d0da5af3263b62273a4",
+          "md5": "bf1aea4063296f2a7bde524f77586274"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-authorization-0.2.29.jar",
+          "url": "titan-authorization-0.2.29.jar",
+          "size": 51399,
+          "sha512": "a0e5d21827eaa188746fe806890a533cb95be5fc91445df97b99779d4d95b361b6dc069e687cd8eabcca8fb2643b52b97399edc74c36e13d9aefa6acfd380d65",
+          "sha256": "8c6f0bb7c4044b77c733ff1dd2b34e8c93d9594ad8ec3771559737d9fa6cb694",
+          "sha1": "dbe034c8491ce3709cd16d0da5af3263b62273a4",
+          "md5": "bf1aea4063296f2a7bde524f77586274"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-authorization-0.2.29-sources.jar",
+          "url": "titan-authorization-0.2.29-sources.jar",
+          "size": 19134,
+          "sha512": "8bb8e52ca9bea9a4a26bdca1355e255d839bab44cb171e3517deb3b7d967e05aeb8a7df1a43f49682a447b19c7073b2253af67eb49bb92f9ef338aa854c98236",
+          "sha256": "3f0ece98f00274fc5a5a42b90f3f6eb1d55c992920f998b67021c6074cfde667",
+          "sha1": "feb8bfe593a0ed00aed1a6f56d8bc201f21b201d",
+          "md5": "e4d5cd4352e15f19fced0cb03cdd4d26"
+        }
+      ]
+    }
+  ]
+}

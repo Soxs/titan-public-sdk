@@ -6,7 +6,7 @@
 
 namespace titan::gamevals {
 namespace detail {
-inline constexpr std::array<Entry, 34595> kItemIDEntries = {{
+inline constexpr std::array<Entry, 34614> kItemIDEntries = {{
     {0, "MCANNONREMAINS", "Dwarf remains", "objtypes"},
     {1, "MCANNONTOOLKIT", "Toolkit", "objtypes"},
     {2, "MCANNONBALL", "Steel cannonball", "objtypes"},
@@ -34602,6 +34602,25 @@ inline constexpr std::array<Entry, 34595> kItemIDEntries = {{
     {35074, "GRAVEYARD_TREASURE_NOTE_PENGUIN", "Soggy ownership note", "objtypes"},
     {35075, "GRAVEYARD_TREASURE_NOTE_MINE", "Dusty ownership note", "objtypes"},
     {35076, "GRAVEYARD_EXPLORATION_NOTE_SKELETON", "Scratched note", "objtypes"},
+    {35077, "XMAS26_PRESENT_1", "Red christmas present", "objtypes"},
+    {35078, "XMAS26_PRESENT_2", "Yellow christmas present", "objtypes"},
+    {35079, "XMAS26_PRESENT_3", "Blue christmas present", "objtypes"},
+    {35080, "XMAS26_SANTAS_LETTER", "Letter from santa", "objtypes"},
+    {35081, "XMAS26_MAGIC_DUST", "Magic dust", "objtypes"},
+    {35082, "XMAS26_CHOCCHIP_CRUNCHIES", "Festive chocchip crunchies", "objtypes"},
+    {35083, "PLACEHOLDER_XMAS26_CHOCCHIP_CRUNCHIES", "placeholder_xmas26_chocchip_crunchies", "objtypes"},
+    {35084, "XMAS26_WRAPPING_PAPER", "Wrapping paper", "objtypes"},
+    {35085, "PLACEHOLDER_XMAS26_WRAPPING_PAPER", "placeholder_xmas26_wrapping_paper", "objtypes"},
+    {35086, "XMAS26_WRAPPING_PAPER_2", "Wrapping paper", "objtypes"},
+    {35087, "PLACEHOLDER_XMAS26_WRAPPING_PAPER_2", "placeholder_xmas26_wrapping_paper_2", "objtypes"},
+    {35088, "XMAS26_WRAPPING_PAPER_3", "Wrapping paper", "objtypes"},
+    {35089, "PLACEHOLDER_XMAS26_WRAPPING_PAPER_3", "placeholder_xmas26_wrapping_paper_3", "objtypes"},
+    {35090, "XMAS26_WRAPPING_PAPER_4", "Wrapping paper", "objtypes"},
+    {35091, "PLACEHOLDER_XMAS26_WRAPPING_PAPER_4", "placeholder_xmas26_wrapping_paper_4", "objtypes"},
+    {35092, "XMAS26_SLEEPY_PYJAMAS_TOP", "Pyjama top", "objtypes"},
+    {35093, "PLACEHOLDER_XMAS26_SLEEPY_PYJAMAS_TOP", "placeholder_xmas26_sleepy_pyjamas_top", "objtypes"},
+    {35094, "XMAS26_SLEEPY_PYJAMAS_BOTTOMS", "Pyjama bottoms", "objtypes"},
+    {35095, "PLACEHOLDER_XMAS26_SLEEPY_PYJAMAS_BOTTOMS", "placeholder_xmas26_sleepy_pyjamas_bottoms", "objtypes"},
 }};
 
 template <>
