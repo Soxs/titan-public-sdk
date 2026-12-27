@@ -1279,6 +1279,18 @@ inline void installNativeModuleFallback(const TitanPluginSdk::HostApi& host) {
     (void)fallback;
 }
 
+// Opt in by implementing public std::string onAutomation(std::string_view,
+// std::string_view). The host passes a validated operation and JSON object.
+template <typename PluginT>
+uint32_t thunkAutomation(void* ud, const char* operation, const char* input, char* output, uint32_t capacity) {
+    if (!ud || !operation || !input || !output) return 0;
+    auto* plugin = static_cast<PluginT*>(static_cast<Plugin*>(ud));
+    const std::string result = plugin->onAutomation(std::string_view(operation), std::string_view(input));
+    if (result.empty() || result.size() > capacity) return 0;
+    std::memcpy(output, result.data(), result.size());
+    return static_cast<uint32_t>(result.size());
+}
+
 template <typename PluginT>
 uint8_t createNativePlugin(const TitanPluginSdk::NativeAbi::InterfaceProviderV1* host,
                           const TitanPluginSdk::NativeAbi::PluginDescriptorV1** out,
@@ -1311,6 +1323,9 @@ uint8_t createNativePlugin(const TitanPluginSdk::NativeAbi::InterfaceProviderV1*
         storage->instance->_bindSdkBackend(&storage->backend);
         populatePluginApi(static_cast<PluginT*>(storage->instance.get()), &api);
         storage->callbacks = std::make_unique<PluginInterfaceSet>(api);
+        if constexpr (requires(PluginT& p, std::string_view s) { p.onAutomation(s, s); }) {
+            storage->callbacks->automation.invoke = &GuardedPluginCallback<&thunkAutomation<PluginT>>::invoke;
+        }
         storage->interfaces = storage->callbacks->provider();
         storage->userData = storage->instance.get();
         storage->destroy = &NativePluginStorage::destroyStorage;

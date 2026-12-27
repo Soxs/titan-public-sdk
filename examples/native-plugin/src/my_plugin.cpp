@@ -24,7 +24,22 @@ public:
 
     MyPlugin() = default;
 
+    // Optional developer automation. No other Titan capability is needed.
+    std::string onAutomation(std::string_view op, std::string_view) {
+        if (op == "describe") return R"({"ready":true,"sections":["ticks"],"actions":[{"id":"start","permission":"develop","inputSchema":{"type":"object","required":[],"properties":{},"additionalProperties":false}}]})";
+        if (op == "observe") {
+            auto count = std::to_string(ticks_);
+            return std::string(R"({"ready":true,"running":)") + (counting_ ? "true" : "false") +
+                R"(,"waiting":false,"progress":")" + count + R"(","cursor":0,"gap":false,"events":[],"state":{"ticks":)" + count + "}}";
+        }
+        counting_ = op == "act";
+        return R"({"accepted":true})";
+    }
+    bool counting_ = false;
+    uint64_t ticks_ = 0;
+
     void onGameTick(int32_t tick) override {
+        if (counting_) ++ticks_;
         if (greet && tick % 50 == 0) {
             titan::logf("my_plugin: hello from tick %d", tick);
         }

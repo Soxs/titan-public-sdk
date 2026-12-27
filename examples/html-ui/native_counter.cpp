@@ -54,6 +54,21 @@ titanHtml.onState(render);render(titanHtml.getState());
         overlay_ = &htmlOverlayPanel("counter", hud, options);
         publish();
     }
+
+    // The same counter is available through the bounded SDK automation channel.
+    std::string onAutomation(std::string_view op, std::string_view) {
+        if (op == "describe") return R"({"ready":true,"sections":["count"],"actions":[{"id":"increment","permission":"develop","inputSchema":{"type":"object","required":[],"properties":{},"additionalProperties":false}}]})";
+        if (op == "observe") {
+            const auto n = std::to_string(count_);
+            return R"({"ready":true,"running":false,"waiting":false,"progress":")" + n +
+                   R"(","cursor":0,"gap":false,"events":[],"state":{"count":)" + n + "}}";
+        }
+        if (op == "act") {
+            ++count_;
+            publish();
+        }
+        return R"({"accepted":true})";
+    }
 private:
     void publish() {
         const auto state = "{\"count\":" + std::to_string(count_) + ",\"showCount\":"
@@ -61,7 +76,7 @@ private:
         panel_->setState(state);
         overlay_->setState(state);
     }
-    int count_ = 0;
+    std::uint64_t count_ = 0;
     bool showCount_ = true;
     titan::HtmlSidePanel* panel_ = nullptr;
     titan::HtmlOverlayPanel* overlay_ = nullptr;

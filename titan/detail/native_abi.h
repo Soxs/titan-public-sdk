@@ -162,6 +162,7 @@ inline constexpr uint64_t kPluginHtmlPanelsId = 0x2004;
 inline constexpr uint64_t kPluginHtmlOverlaysId = 0x2005;
 inline constexpr uint64_t kPluginMenuEventsId = 0x2006;
 inline constexpr uint64_t kPluginManagedLifecycleId = 0x2007;
+inline constexpr uint64_t kPluginAutomationId = 0x2008;
 
 // New optional v1 tables. Existing tables and payload layouts remain frozen.
 struct HostWidgetListenersV1 {
@@ -702,6 +703,14 @@ struct PluginManagedLifecycleV1 {
     uint8_t (*isStopping)(void* userData) = nullptr;
 };
 static_assert(std::is_standard_layout_v<PluginManagedLifecycleV1>);
+
+// Optional, independently queried. No buffer ownership crosses the DLL boundary.
+struct PluginAutomationV1 {
+    InterfaceHeader header{sizeof(PluginAutomationV1), 1};
+    uint32_t (*invoke)(void*, const char* operation, const char* input,
+                       char* output, uint32_t capacity) = nullptr;
+};
+static_assert(std::is_standard_layout_v<PluginAutomationV1>);
 
 struct PluginUiV1 {
     InterfaceHeader header{sizeof(PluginUiV1), 1};
@@ -1669,6 +1678,7 @@ public:
     PluginHtmlOverlaysV1 htmlOverlays{};
     PluginMenuEventsV1 menuEvents{};
     PluginManagedLifecycleV1 managedLifecycle{};
+    PluginAutomationV1 automation{};
 
     explicit PluginInterfaceSet(const PluginApi& api) {
 #define TITAN_NATIVE_ASSIGN(name) core.name = api.name;
@@ -1704,6 +1714,7 @@ private:
         if (majorVersion == 1) {
             switch (id) {
             case kPluginCoreId: return &self.core.header;
+            case kPluginAutomationId: return self.automation.invoke ? &self.automation.header : nullptr;
             case kPluginUiId: return &self.ui.header;
             case kPluginEventsId: return &self.events.header;
             case kPluginHtmlPanelsId: return self.htmlPanels.callbacks.complete() ? &self.htmlPanels.header : nullptr;
