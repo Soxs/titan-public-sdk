@@ -602,6 +602,20 @@ interface SpriteImage {
     readonly pixels: Uint32Array;
 }
 
+interface NpcAppearance {
+    readonly baseId: number; readonly activeId: number;
+    readonly overrideLevel: number; readonly definitionLevel: number; readonly combatLevel: number;
+    readonly size: number; readonly interactible: boolean;
+    readonly baseName: string; readonly overrideName: string; readonly definitionName: string; readonly displayName: string;
+}
+interface ItemAppearance {
+    readonly selectedId: number; readonly slot: number; readonly threshold: number;
+    readonly model: number; readonly zoom: number;
+    readonly rotationX: number; readonly rotationY: number; readonly rotationZ: number;
+    readonly offsetX: number; readonly offsetY: number;
+    /** 0 none, 1 note, 2 bought, 3 placeholder. */
+    readonly templateKind: 0 | 1 | 2 | 3; readonly templateId: number; readonly linkedItemId: number;
+}
 interface ItemSpriteOptions {
     /** Native border treatment 0..2. Default 0. */
     border?: number;
@@ -711,6 +725,28 @@ interface GroundPile {
     readonly ownership: number;
     readonly neverVisible: boolean;
 }
+/** Component metadata. An unavailable field is null. */
+interface WidgetMetadata {
+    /** The widget's own mask before per-child overrides. */
+    readonly clickMask: number | null;
+    readonly fontId: number | null;
+    readonly textShadowed: boolean | null;
+    readonly if3: boolean | null;
+    readonly dragDeadZone: number | null;
+    readonly dragDeadTime: number | null;
+    readonly targetVerb: string | null;
+}
+interface WidgetDrag {
+    readonly dragging: boolean;
+    readonly dragTime: number;
+    readonly draggedWidget: { readonly packedId: number; readonly childIndex: number; readonly incarnation: bigint } | null;
+    readonly draggedOnWidget: { readonly packedId: number; readonly childIndex: number; readonly incarnation: bigint } | null;
+}
+interface WidgetComponent {
+    readonly hostPackedId: number;
+    readonly groupId: number;
+    readonly modalMode: number;
+}
 /** What a widget's definition and scripts set of it. null where this game's is not known. SDK 193+. */
 interface WidgetFields {
     readonly xMode: number | null; readonly yMode: number | null; readonly widthMode: number | null; readonly heightMode: number | null;
@@ -728,7 +764,58 @@ interface WidgetSlot {
 }
 /** Friends, clans, items on the ground, held keys, sounds, and what the game's widgets, chat, scripts and scene have, each
  * in one call on the game thread. null where it cannot be read now. SDK 192+, and later where it says so. */
+/** Integer orbit target and movement values. The two ground axes are X and Z. */
+interface CameraMotion {
+    readonly mode: number;
+    readonly focalX: number;
+    readonly focalHeight: number;
+    readonly focalZ: number;
+    readonly speed: number;
+    readonly modifiedSpeed: number;
+    readonly velocity: number;
+    readonly direction: number;
+    readonly verticalDirection: number;
+    readonly speedModifier: number;
+}
+/** Top-level traversal bounds in tiles. End coordinates are exclusive. */
+interface SceneRange {
+    readonly radius: number;
+    readonly cameraTileX: number;
+    readonly cameraTileZ: number;
+    readonly cameraDeltaX: number;
+    readonly cameraDeltaZ: number;
+    readonly minX: number;
+    readonly minZ: number;
+    readonly endX: number;
+    readonly endZ: number;
+}
+/** Raw tile settings and bridge flag from plane one. This does not predict GPU visibility. */
+interface TileVisibility {
+    readonly flags: number;
+    readonly bridge: boolean;
+    readonly underRoof: boolean;
+    readonly visibleBelow: boolean;
+}
+/** Most recent top-level roof selection and effective plane after client clamping. */
+interface RoofSelection {
+    readonly plane: number;
+    readonly selectedPlane: number;
+    readonly effectivePlane: number;
+    readonly cameraLocked: boolean;
+}
+/** Native player menu slot. Priority means a nonzero policy byte. Other inputs can change menu ordering. Generation counts observed replacements within one menu root. */
+interface PlayerOption {
+    readonly policy: number;
+    readonly generation: number;
+    readonly label: string;
+    readonly priority: boolean;
+}
 interface GameDataFacade {
+    cameraMotion(): CameraMotion | null;
+    sceneRange(): SceneRange | null;
+    tileVisibility(plane: number, x: number, z: number): TileVisibility | null;
+    roofSelection(): RoofSelection | null;
+    playerOptions(): readonly PlayerOption[] | null;
     readonly Clan: { readonly Visited: -1; readonly Own: 0; readonly IronmanGroup: 1 };
     readonly ChatLinePart: { readonly Name: 0; readonly Message: 1; readonly Sender: 2 };
     /** Those which scripts made, those of the widget's interface, and those of the interface opened in it. */
@@ -739,6 +826,10 @@ interface GameDataFacade {
     menuBounds(): MenuBounds | null;
     /** By the number which onLootReceived tells of. SDK 194+. */
     loot(number: number): Loot | null;
+    /** Current spawn. A null transform has activeId -1 and still has the standalone display name. */
+    npcAppearance(worldViewId: number, index: number): NpcAppearance | null;
+    /** Inventory image metadata. Missing variant slot, model, zoom and template links use -1. */
+    itemAppearance(itemId: number, quantity?: number): ItemAppearance | null;
     /** The tile of the top-level scene which the game's own "Walk here" goes to. It stays while the menu is open, and is
      * none over an interface or with an item selected. SDK 193+. */
     hoveredTile(): { readonly present: boolean; readonly plane: number; readonly sceneX: number; readonly sceneY: number } | null;
@@ -759,6 +850,10 @@ interface GameDataFacade {
     setChatLine(number: number, part: 0 | 1 | 2, text: string): boolean;
     /** Of a widget, or of its direct child at an index. SDK 193+. */
     widgetFields(packedId: number, childIndex?: number): WidgetFields | null;
+    widgetMetadata(packedId: number, childIndex?: number): WidgetMetadata | null;
+    widgetDrag(): WidgetDrag | null;
+    /** Interfaces opened inside components, in bucket and chain order. */
+    componentTable(): readonly WidgetComponent[] | null;
     /** SDK 193+. */
     widgetChildren(packedId: number, which: 0 | 1 | 2, childIndex?: number): readonly { readonly packedId: number; readonly childIndex: number;
         readonly incarnation: bigint }[] | null;
@@ -3033,6 +3128,45 @@ interface PreviewPillsFacade {
 /** SDK 127: bit 1 direct reads; bit 2 all five utterance sources installed. */
 function overheadTextCapabilities(): number;
 
+/** Wait is implemented by polling observe. Use safe integers for event cursors. */
+type AutomationRequest =
+    | [operation: "describe", input: Record<string, never>]
+    | [operation: "observe", input: { readonly after: number }]
+    | [operation: "act", input: {
+        readonly operation_id: string;
+        readonly action: string;
+        readonly arguments: Readonly<Record<string, boolean | number | string>>;
+    }]
+    | [operation: "stop", input: { readonly operation_id: string }];
+type AutomationProperty =
+    | { type: "boolean" }
+    | { type: "integer"; minimum: number; maximum: number }
+    | { type: "string"; maxLength: number };
+interface AutomationAction {
+    id: string;
+    permission: "develop";
+    inputSchema: {
+        type: "object";
+        properties: Record<string, AutomationProperty>;
+        required: readonly string[];
+        additionalProperties: false;
+    };
+}
+type AutomationReply =
+    | { ready: boolean; sections: readonly string[]; actions: readonly AutomationAction[] }
+    | {
+        ready: boolean;
+        running: boolean;
+        waiting: boolean;
+        progress: string;
+        cursor: number;
+        gap: boolean;
+        events: readonly Record<string, HtmlJsonValue>[];
+        state: Record<string, HtmlJsonValue>;
+        error?: string;
+    }
+    | { accepted: boolean };
+
 class Plugin {
     id: string;
     name: string;
@@ -3137,6 +3271,13 @@ class Plugin {
     onMainLoop?(): void;
     onGameTick?(tick: number): void;
     onSettingChanged?(key: string): void;
+    /**
+     * Opt in to Titan Client MCP for this enabled plugin. Return a plain JSON
+     * object synchronously (40 KiB max). Keep describe and observe read-only.
+     * Only expose information safe to share with the connected assistant.
+     * See shared/js/examples/automation-counter.js.
+     */
+    onAutomation?(...request: AutomationRequest): AutomationReply;
 
     onMenuOptionClicked?(event: MenuOptionClicked): void;
     /** Edit the menu synchronously after native building/sorting. */

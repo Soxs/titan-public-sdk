@@ -1,0 +1,100 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.titan",
+    "module": "titan-runtime-spi",
+    "version": "0.2.31",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "titan-runtime-spi-0.2.31.jar",
+          "url": "titan-runtime-spi-0.2.31.jar",
+          "size": 19907,
+          "sha512": "4721f2ff591c28f7dccd3f9ba04fd4e48d8a89ba8fabcecc65b5ae4347356654bbee61937f4b12e5057c8922e33050bc153eb4bfbefe161fbe6e152008ffe22c",
+          "sha256": "3d60e7fb13535ee5053ff9b8ce9e62ba6c02991eedafbfdf7ff90c3f65c84d3f",
+          "sha1": "2b55d7b640be1dcbedef261363b7d62cb14b5c28",
+          "md5": "6fc99670174098ec21b0f4d6b997c37a"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-runtime-spi-0.2.31.jar",
+          "url": "titan-runtime-spi-0.2.31.jar",
+          "size": 19907,
+          "sha512": "4721f2ff591c28f7dccd3f9ba04fd4e48d8a89ba8fabcecc65b5ae4347356654bbee61937f4b12e5057c8922e33050bc153eb4bfbefe161fbe6e152008ffe22c",
+          "sha256": "3d60e7fb13535ee5053ff9b8ce9e62ba6c02991eedafbfdf7ff90c3f65c84d3f",
+          "sha1": "2b55d7b640be1dcbedef261363b7d62cb14b5c28",
+          "md5": "6fc99670174098ec21b0f4d6b997c37a"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-runtime-spi-0.2.31-sources.jar",
+          "url": "titan-runtime-spi-0.2.31-sources.jar",
+          "size": 19989,
+          "sha512": "7cb5e2c6c0572d83fc36d7e2224c3a7a45416bfc14c8b2633de7a9320018be26b4d7dc212d8211fc850bad45769d82f4f013f95bec20ded12ee7d48a94bd01ef",
+          "sha256": "2c674d28f78905270f95f35680e29d0315ed480684465ba94ec0d95d0492e92e",
+          "sha1": "56bfc6c3a6a70da96b0baabb0292e03b8b032c6b",
+          "md5": "6afb90f3b4f347a58dfc7f2b4c38c20e"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-runtime-spi-0.2.31-javadoc.jar",
+          "url": "titan-runtime-spi-0.2.31-javadoc.jar",
+          "size": 374428,
+          "sha512": "209cec7684753942e0be0e5e6976329af3e6b22453f3388f34f8a484fe46ef6776a57e814df8a796119dc5c0f27b65b0a3a70c3c18c56d4b56dff36af9e76fcb",
+          "sha256": "ce1b6fa8280eb93871a32bad7d53610e12c37ccc827d8cb21aca4f88ef345f71",
+          "sha1": "8b78423f4ae89836cf92e8317b4b64ccb2c9070d",
+          "md5": "56848c5bc1dbd0ac459a54928749456d"
+        }
+      ]
+    }
+  ]
+}

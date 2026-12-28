@@ -53,6 +53,14 @@ public interface PluginInstance {
      */
     default String onEvent(String type, String json) throws Exception { return "{}"; }
 
+    /** Optional Titan MCP callback, admitted for the enabled plugin generation on the game thread.
+     * @param operation one of {@code describe}, {@code observe}, {@code act}, {@code stop}
+     * @param inputJson a JSON object with the operation's arguments
+     * @return a JSON object of at most 40 KiB in UTF-8, or null when unsupported
+     * @throws Exception if the callback fails
+     */
+    default String onAutomation(String operation, String inputJson) throws Exception { return null; }
+
     /** Handle a settings request for a loaded instance, including while disabled.
      * Return a snapshot or enqueue work without waiting for a UI thread. Use the
      * supplied dispatcher at execution time for deferred configuration work. It

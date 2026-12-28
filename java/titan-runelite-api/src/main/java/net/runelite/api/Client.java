@@ -2474,4 +2474,94 @@ public interface Client extends OAuthApi, GameEngine
 	{
 		throw new UnsupportedOperationException("Client.menuAction with a click requires Titan's game action service");
 	}
+
+	/** Integer orbit height in the native coordinate system. Requires a current Titan observation. */
+	default int getTitanCameraFocalHeight()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraFocalHeight requires Titan");
+	}
+
+	/** Unmodified integer camera movement speed. Requires a current Titan observation. */
+	default int getTitanCameraMoveSpeed()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraMoveSpeed requires Titan");
+	}
+
+	/** Alternate integer camera movement speed. Requires a current Titan observation. */
+	default int getTitanCameraModifiedSpeed()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraModifiedSpeed requires Titan");
+	}
+
+	/** Current integer camera movement velocity. Requires a current Titan observation. */
+	default int getTitanCameraVelocity()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraVelocity requires Titan");
+	}
+
+	/** Horizontal movement direction, including the idle sentinel. Requires a current Titan observation. */
+	default int getTitanCameraDirection()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraDirection requires Titan");
+	}
+
+	/** Signed vertical movement direction. Requires a current Titan observation. */
+	default int getTitanCameraVerticalDirection()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraVerticalDirection requires Titan");
+	}
+
+	/** Raw unsigned camera speed modifier byte. Requires a current Titan observation. */
+	default int getTitanCameraSpeedModifier()
+	{
+		throw new UnsupportedOperationException("Client.getTitanCameraSpeedModifier requires Titan");
+	}
+
+	/** Current top-level traversal radius in tiles. Requires a current Titan observation. */
+	default int getTitanSceneDrawRadius()
+	{
+		throw new UnsupportedOperationException("Client.getTitanSceneDrawRadius requires Titan");
+	}
+
+	/** Camera tile in scene coordinates. Requires a current Titan observation. */
+	default Point getTitanSceneCameraTile()
+	{
+		throw new UnsupportedOperationException("Client.getTitanSceneCameraTile requires Titan");
+	}
+
+	/** Signed offset from traversal center to camera tile. Requires a current Titan observation. */
+	default Point getTitanSceneCameraDelta()
+	{
+		throw new UnsupportedOperationException("Client.getTitanSceneCameraDelta requires Titan");
+	}
+
+	/** Top-level tile bounds with exclusive right and bottom edges. Requires a current Titan observation. */
+	default java.awt.Rectangle getTitanSceneDrawBounds()
+	{
+		throw new UnsupportedOperationException("Client.getTitanSceneDrawBounds requires Titan");
+	}
+
+	/** Current player plane at the last top-level roof selection. Requires a current Titan observation. */
+	default int getTitanRoofPlane()
+	{
+		throw new UnsupportedOperationException("Client.getTitanRoofPlane requires Titan");
+	}
+
+	/** Highest plane selected by the renderer before client clamping. Requires a current Titan observation. */
+	default int getTitanSelectedRoofPlane()
+	{
+		throw new UnsupportedOperationException("Client.getTitanSelectedRoofPlane requires Titan");
+	}
+
+	/** Highest plane after the client applies any clamp. Requires a current Titan observation. */
+	default int getTitanEffectiveRoofPlane()
+	{
+		throw new UnsupportedOperationException("Client.getTitanEffectiveRoofPlane requires Titan");
+	}
+
+	/** Whether the camera was locked for that selection. Requires a current Titan observation. */
+	default boolean isTitanRoofCameraLocked()
+	{
+		throw new UnsupportedOperationException("Client.isTitanRoofCameraLocked requires Titan");
+	}
 }

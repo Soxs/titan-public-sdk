@@ -70,7 +70,9 @@ public:
         const int32_t size = i32();
         if (size < 0 || static_cast<size_t>(size) > bytes_.size() - at_) { whole_ = false; return {}; }
         std::string out(reinterpret_cast<const char*>(bytes_.data()) + at_, static_cast<size_t>(size));
-        at_ = (std::min)(at_ + ((static_cast<size_t>(size) + 3) & ~size_t{3}), bytes_.size());
+        const auto padded = (static_cast<size_t>(size) + 3) & ~size_t{3};
+        if (padded > bytes_.size() - at_) { whole_ = false; return {}; }
+        at_ += padded;
         return out;
     }
     /// A number of rows, or -1 for one which the rest of the answer cannot hold.
@@ -98,6 +100,48 @@ struct Friend {
     int32_t world = 0;  ///< 0 offline
     int32_t rank = 0;
 };
+/// Current NPC at a concrete world/index. A null transform has activeId -1
+/// and still has the standalone getter's override or base display name.
+struct NpcAppearance {
+    int32_t baseId, activeId, overrideLevel, definitionLevel, combatLevel, size;
+    bool interactible;
+    std::string baseName, overrideName, definitionName, displayName;
+};
+/// The requested quantity selects a definition before its template supplies
+/// the model and view. -1 marks absent slot, model, zoom and links.
+struct ItemAppearance {
+    int32_t selectedId, slot, threshold, model, zoom, rotationX, rotationY, rotationZ, offsetX, offsetY;
+    int32_t templateKind, templateId, linkedItemId; ///< 0 none, 1 note, 2 bought, 3 placeholder
+};
+inline std::optional<NpcAppearance> npcAppearance(const TitanPluginSdk::HostApi* host, int32_t worldViewId, int32_t index) {
+    auto answer = run(host, "titan.game.read.npcAppearance.v1", {worldViewId, index});
+    if (!answer.ready() || answer.bytes.size() % 4) return {};
+    Reader in(std::move(answer.bytes));
+    NpcAppearance out{in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), false, {}, {}, {}, {}};
+    const auto flag = in.i32();
+    out.interactible = flag == 1;
+    out.baseName = in.text();
+    out.overrideName = in.text();
+    out.definitionName = in.text();
+    out.displayName = in.text();
+    if (!in.complete() || flag < 0 || flag > 1 || out.baseId < 0 || out.activeId < -1) return {};
+    return out;
+}
+inline std::optional<NpcAppearance> npcAppearance(int32_t worldViewId, int32_t index) {
+    return npcAppearance(detail::host(), worldViewId, index);
+}
+inline std::optional<ItemAppearance> itemAppearance(const TitanPluginSdk::HostApi* host, int32_t itemId, int32_t quantity) {
+    auto answer = run(host, "titan.game.read.itemAppearance.v1", {itemId, quantity});
+    if (!answer.ready()) return {};
+    Reader in(std::move(answer.bytes));
+    ItemAppearance out{in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(),
+        in.i32(), in.i32(), in.i32()};
+    if (!in.complete() || out.selectedId < 0 || out.slot < -1 || out.slot > 9 || out.templateKind < 0 || out.templateKind > 3) return {};
+    return out;
+}
+inline std::optional<ItemAppearance> itemAppearance(int32_t itemId, int32_t quantity = 1) {
+    return itemAppearance(detail::host(), itemId, quantity);
+}
 struct FriendList {
     bool loaded = false;
     std::vector<Friend> friends, ignored;
@@ -187,6 +231,20 @@ enum class WidgetChildren : int32_t { Dynamic = 0, Static = 1, Nested = 2 };
 struct WidgetRef {
     int32_t packedId = 0, childIndex = -1;
     uint64_t incarnation = 0;
+};
+/// The component's own click mask, before child overrides. Missing fields differ from zero or an empty verb.
+struct WidgetMetadata {
+    std::optional<int32_t> clickMask, fontId, dragDeadZone, dragDeadTime;
+    std::optional<bool> textShadowed, if3;
+    std::optional<std::string> targetVerb;
+};
+struct WidgetDrag {
+    bool dragging = false;
+    int32_t dragTime = 0;
+    std::optional<WidgetRef> draggedWidget, draggedOnWidget;
+};
+struct WidgetComponent {
+    int32_t hostPackedId = 0, groupId = 0, modalMode = 0;
 };
 /// A slot of a flat widget's script-made children: the child there, with the fields a read of it has. SDK 195.
 struct WidgetSlot {
@@ -340,6 +398,108 @@ inline bool playSound(const TitanPluginSdk::HostApi* host, int32_t id, int32_t l
     return run(host, "titan.game.change.sound.v1", {id, loops, delay}).ready();
 }
 
+/// Integer orbit target and movement values. The two ground axes are X and Z.
+struct CameraMotion {
+    int32_t mode{};
+    int32_t focalX{};
+    int32_t focalHeight{};
+    int32_t focalZ{};
+    int32_t speed{};
+    int32_t modifiedSpeed{};
+    int32_t velocity{};
+    int32_t direction{};
+    int32_t verticalDirection{};
+    int32_t speedModifier{};
+};
+inline std::optional<CameraMotion> cameraMotion(const TitanPluginSdk::HostApi* host) {
+    auto answer = run(host, "titan.game.read.cameraMotion.v1", {});
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    CameraMotion out{in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32()};
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
+}
+inline std::optional<CameraMotion> cameraMotion() { return cameraMotion(detail::host()); }
+
+/// Top-level traversal bounds in tiles. End coordinates are exclusive.
+struct SceneRange {
+    int32_t radius{};
+    int32_t cameraTileX{};
+    int32_t cameraTileZ{};
+    int32_t cameraDeltaX{};
+    int32_t cameraDeltaZ{};
+    int32_t minX{};
+    int32_t minZ{};
+    int32_t endX{};
+    int32_t endZ{};
+};
+inline std::optional<SceneRange> sceneRange(const TitanPluginSdk::HostApi* host) {
+    auto answer = run(host, "titan.game.read.sceneRange.v1", {});
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    SceneRange out{in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32(), in.i32()};
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
+}
+inline std::optional<SceneRange> sceneRange() { return sceneRange(detail::host()); }
+
+/// Raw tile settings and bridge flag from plane one. This does not predict GPU visibility.
+struct TileVisibility {
+    int32_t flags{};
+    bool bridge{};
+    bool underRoof() const { return (flags & 4) != 0; }
+    bool visibleBelow() const { return (flags & 8) != 0; }
+};
+inline std::optional<TileVisibility> tileVisibility(const TitanPluginSdk::HostApi* host, int32_t plane, int32_t x, int32_t z) {
+    auto answer = run(host, "titan.game.read.tileVisibility.v1", {plane, x, z});
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    const int32_t flags = in.i32(), bridge = in.i32();
+    if (flags < 0 || flags > 255 || (bridge & ~1)) return {};
+    TileVisibility out{flags, bridge == 1};
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
+}
+inline std::optional<TileVisibility> tileVisibility(int32_t plane, int32_t x, int32_t z) { return tileVisibility(detail::host(), plane, x, z); }
+
+/// Most recent top-level roof selection and effective plane after client clamping.
+struct RoofSelection {
+    int32_t plane{};
+    int32_t selectedPlane{};
+    int32_t effectivePlane{};
+    bool cameraLocked{};
+};
+inline std::optional<RoofSelection> roofSelection(const TitanPluginSdk::HostApi* host) {
+    auto answer = run(host, "titan.game.read.roofSelection.v1", {});
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    RoofSelection out{in.i32(), in.i32(), in.i32(), false};
+    const int32_t locked = in.i32();
+    if ((locked & ~1) || out.plane < 0 || out.plane > 7 || out.selectedPlane < 0 || out.selectedPlane > 7
+        || (out.effectivePlane != out.selectedPlane && out.effectivePlane != out.plane)) return {};
+    out.cameraLocked = locked == 1;
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
+}
+inline std::optional<RoofSelection> roofSelection() { return roofSelection(detail::host()); }
+
+/// Native player menu slot. Priority means a nonzero policy byte. Other inputs can change menu ordering. Generation counts observed replacements within one menu root.
+struct PlayerOption {
+    int32_t policy{};
+    int32_t generation{};
+    std::string label{};
+    bool priority() const { return policy != 0; }
+};
+inline std::optional<std::array<PlayerOption, 8>> playerOptions(const TitanPluginSdk::HostApi* host) {
+    auto answer = run(host, "titan.game.read.playerOptions.v1", {});
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    std::array<PlayerOption, 8> out{};
+    for (auto& slot : out) {
+        slot = {in.i32(), in.i32(), in.text()};
+        if (slot.policy < 0 || slot.policy > 255 || slot.generation < 0 || slot.label.size() > 765
+            || slot.label.find(char(0)) != std::string::npos) return {};
+    }
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
+}
+inline std::optional<std::array<PlayerOption, 8>> playerOptions() { return playerOptions(detail::host()); }
+
 inline std::optional<HoveredTile> hoveredTile(const TitanPluginSdk::HostApi* host) {
     auto answer = run(host, "titan.game.read.hoveredTile.v1");
     if (!answer.ready()) return std::nullopt;
@@ -418,6 +578,60 @@ inline std::optional<WidgetFields> widgetFields(const TitanPluginSdk::HostApi* h
     out.scrollWidth = next();
     out.opacity = next();
     return in.complete() ? std::optional(out) : std::nullopt;
+}
+inline std::optional<WidgetMetadata> widgetMetadata(const TitanPluginSdk::HostApi* host, int32_t packedId, int32_t childIndex) {
+    auto answer = run(host, "titan.game.read.widgetMetadata.v1", {packedId, childIndex, 0});
+    if (!answer.ready() || answer.bytes.size() % 4) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    const int32_t known = in.i32();
+    if (known <= 0 || known > 127) return std::nullopt;
+    const auto value = [&](int bit) -> std::optional<int32_t> {
+        const int32_t v = in.i32();
+        return known & (1 << bit) ? std::optional(v) : std::nullopt;
+    };
+    WidgetMetadata out;
+    out.clickMask = value(0);
+    out.fontId = value(1);
+    const auto shadow = value(2), format = value(3);
+    if ((shadow && uint32_t(*shadow) > 1) || (format && uint32_t(*format) > 1)) return std::nullopt;
+    if (shadow) out.textShadowed = *shadow != 0;
+    if (format) out.if3 = *format != 0;
+    out.dragDeadZone = value(4);
+    out.dragDeadTime = value(5);
+    auto verb = in.text();
+    if (known & 64) out.targetVerb = std::move(verb);
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
+}
+inline std::optional<WidgetDrag> widgetDrag(const TitanPluginSdk::HostApi* host) {
+    auto answer = run(host, "titan.game.read.widgetDrag.v1");
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    WidgetDrag out;
+    const auto active = in.i32();
+    out.dragging = active != 0;
+    out.dragTime = in.i32();
+    if (uint32_t(active) > 1 || out.dragTime < 0) return std::nullopt;
+    for (auto* target : {&out.draggedWidget, &out.draggedOnWidget}) {
+        const WidgetRef ref{in.i32(), in.i32(), static_cast<uint64_t>(in.i64())};
+        if (ref.packedId == -1 && ref.childIndex == -1 && !ref.incarnation) continue;
+        if (ref.packedId < 0 || ref.childIndex < -1 || ref.childIndex > 65535 || !ref.incarnation) return std::nullopt;
+        *target = ref;
+    }
+    return in.complete() ? std::optional(out) : std::nullopt;
+}
+inline std::optional<std::vector<WidgetComponent>> componentTable(const TitanPluginSdk::HostApi* host) {
+    auto answer = run(host, "titan.game.read.componentTable.v1");
+    if (!answer.ready()) return std::nullopt;
+    Reader in(std::move(answer.bytes));
+    const int32_t count = in.count(12);
+    if (count < 0 || count > 4096) return std::nullopt;
+    std::vector<WidgetComponent> out;
+    for (int32_t i = 0; i < count; ++i) {
+        WidgetComponent entry{in.i32(), in.i32(), in.i32()};
+        if (entry.hostPackedId < 0 || uint32_t(entry.groupId) > 65535) return std::nullopt;
+        out.push_back(entry);
+    }
+    return in.complete() ? std::optional(std::move(out)) : std::nullopt;
 }
 inline std::optional<std::vector<WidgetRef>> widgetChildren(const TitanPluginSdk::HostApi* host, int32_t packedId, WidgetChildren which, int32_t childIndex) {
     auto answer = run(host, "titan.game.read.widgetFamily.v1", {packedId, childIndex, 0, static_cast<int64_t>(which)});
@@ -602,6 +816,10 @@ inline std::optional<std::vector<int32_t>> chatLines(int32_t channel) { return c
 inline bool setChatLine(int32_t number, ChatLinePart part, const std::string& text) { return setChatLine(detail::host(), number, part, text); }
 /// Of a widget, or of its direct child at an index.
 inline std::optional<WidgetFields> widgetFields(int32_t packedId, int32_t childIndex = -1) { return widgetFields(detail::host(), packedId, childIndex); }
+inline std::optional<WidgetMetadata> widgetMetadata(int32_t packedId, int32_t childIndex = -1) { return widgetMetadata(detail::host(), packedId, childIndex); }
+inline std::optional<WidgetDrag> widgetDrag() { return widgetDrag(detail::host()); }
+/// Interfaces opened inside components, in bucket and chain order.
+inline std::optional<std::vector<WidgetComponent>> componentTable() { return componentTable(detail::host()); }
 inline std::optional<std::vector<WidgetRef>> widgetChildren(int32_t packedId, WidgetChildren which, int32_t childIndex = -1) {
     return widgetChildren(detail::host(), packedId, which, childIndex);
 }

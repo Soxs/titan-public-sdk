@@ -16,6 +16,13 @@ in `PUBLIC_API.md`.
 
 ---
 
+## v200 -- Widget, camera, scene, player menu, NPC and item reads
+
+- Added ten optional GameData reads across C++, Java and JavaScript. See
+  [the SDK 200 table](PUBLIC_API.md#sdk-200-game-observations) for availability and units.
+- Reject truncated text padding. All operations use the existing host interface.
+  The native payload layouts and SDK floor 154 stay unchanged.
+
 ## v199 -- Client events and widget hierarchy
 
 - Added Starting (0) and ConnectionLost (40) for state reads and transitions.

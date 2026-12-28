@@ -1,4 +1,4 @@
-# Titan Plugin SDK -- public symbol inventory (v199)
+# Titan Plugin SDK -- public symbol inventory (v200)
 
 `Client.lookupWorldEntity(index, expectedParent, expectedEntity)` reads one
 top-level world-entity slot on the game thread in C++, Java and JavaScript.
@@ -289,6 +289,32 @@ Each is empty where it cannot be read now. A `GameDataStatus` says why for `run`
 `Unsupported`, `WrongThread` or `BufferTooSmall`. Clans are not read inside `onScriptMoment`, where the
 game's own scripts are using those lists. Lists of friends and clans ask the game once for every row, so
 keep what you reuse. Java has `GameData` and JavaScript `titan.gameData` with the same names.
+
+## SDK 200 game observations
+
+Use `titan::gameData` in C++, `net.titan.api.GameData` in Java or
+`titan.gameData` in JavaScript on the game thread. Each call returns a
+snapshot. Missing support or an unreadable sample returns an empty optional
+or JavaScript `null`. An empty list is a successful read. The host checks
+each optional layout against its matching executable evidence.
+
+| Read | What it reports |
+| --- | --- |
+| `widgetDrag()` | Source and target with widget identity, elapsed ticks and whether dragging has started. A source can exist before the threshold is met. |
+| `widgetMetadata(packedId, childIndex)` | Optional base click mask, target verb, font ID, text shadow, IF3 format and drag thresholds. Omit the child index for a static component. Child mask overrides are outside this read. |
+| `componentTable()` | Open subinterfaces with host packed ID, group and modal mode in table order. |
+| `cameraMotion()` | Integer mode, focal X, height, Z, normal and modified speeds, velocity, directions and the modifier byte. X and Z are ground axes. |
+| `sceneRange()` | Top-level camera tile, signed deltas, traversal radius and clipped tile bounds. The minimum is inclusive and the end is exclusive. |
+| `tileVisibility(plane, x, z)` | Tile flags, under-roof and visible-below bits, and the bridge bit from plane one. GPU occlusion is outside this read. |
+| `roofSelection()` | Latest renderer selection for this scene and plane, effective plane after client clamping and camera lock state. Samples expire after one client cycle. |
+| `playerOptions()` | Eight labels, raw policy bytes, priority flags and replacement generations. Priority means nonzero policy. Other inputs can affect final ordering. |
+| `npcAppearance(worldViewId, index)` | Base and active definition, names, overrides, resolved combat level, size and interaction flag. Transforms require readable selectors and local definitions. |
+| `itemAppearance(itemId, quantity)` | Selected stack variant, threshold, model, sprite transforms and template links. Use the item sprite API for pixels. |
+
+Player generations start at zero and count observed label or policy changes per
+slot within one menu root. Changes between samples can be missed. An empty
+native label occupies zero bytes. In the restricted script sandbox widget
+metadata remains private because it can contain interface text.
 
 ## Cache files (SDK 185)
 

@@ -2,6 +2,13 @@
 
 Public Java SDK for TitanClient plugins.
 
+To give Codex or Claude Code commands specific to your plugin, implement
+`Plugin.onAutomation(String operation, String inputJson)`. The
+[automation guide](../../docs/client_mcp_automation.md#java) and
+[Java sample](../../java/titan-sample-plugin/src/main/java/net/titan/sample/SamplePlugin.java)
+show how to publish progress, accept a start request and stop safely.
+Hot reload works without this callback.
+
 Plugins can subscribe on the game thread to these observations in
 `net.titan.api.events`. `WorldChanged` fires after each completed world
 selection. `CanvasSizeChanged.width()` and `height()` give the physical

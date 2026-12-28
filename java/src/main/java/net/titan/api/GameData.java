@@ -49,6 +49,63 @@ public final class GameData {
         return TitanRuntime.getGameDataBackend().gameData(name, numbers.clone(), texts.clone());
     }
 
+    /** Current spawn and selected definition. A null transform has activeId -1 and still has the standalone display name. */
+    public static final class NpcAppearance {
+        private final int baseId, activeId, overrideLevel, definitionLevel, combatLevel, size;
+        private final boolean interactible;
+        private final String baseName, overrideName, definitionName, displayName;
+        private NpcAppearance(Reader in) {
+            baseId = in.i32(); activeId = in.i32(); overrideLevel = in.i32(); definitionLevel = in.i32();
+            combatLevel = in.i32(); size = in.i32();
+            int flag = in.i32();
+            if (flag < 0 || flag > 1 || baseId < 0 || activeId < -1) throw new BufferUnderflowException();
+            interactible = flag == 1;
+            baseName = in.text(); overrideName = in.text(); definitionName = in.text(); displayName = in.text();
+        }
+        public int baseId() { return baseId; }
+        public int activeId() { return activeId; }
+        public int overrideLevel() { return overrideLevel; }
+        public int definitionLevel() { return definitionLevel; }
+        public int combatLevel() { return combatLevel; }
+        public int size() { return size; }
+        public boolean interactible() { return interactible; }
+        public String baseName() { return baseName; }
+        public String overrideName() { return overrideName; }
+        public String definitionName() { return definitionName; }
+        public String displayName() { return displayName; }
+    }
+    public static Optional<NpcAppearance> npcAppearance(int worldViewId, int index) {
+        return read("titan.game.read.npcAppearance.v1", NpcAppearance::new, worldViewId, index);
+    }
+    /** Inventory image selection. Missing variant slot, model, zoom and template links use -1. */
+    public static final class ItemAppearance {
+        private final int selectedId, slot, threshold, model, zoom, rotationX, rotationY, rotationZ, offsetX, offsetY;
+        private final int templateKind, templateId, linkedItemId;
+        private ItemAppearance(Reader in) {
+            selectedId = in.i32(); slot = in.i32(); threshold = in.i32(); model = in.i32(); zoom = in.i32();
+            rotationX = in.i32(); rotationY = in.i32(); rotationZ = in.i32(); offsetX = in.i32(); offsetY = in.i32();
+            templateKind = in.i32(); templateId = in.i32(); linkedItemId = in.i32();
+            if (selectedId < 0 || slot < -1 || slot > 9 || templateKind < 0 || templateKind > 3) throw new BufferUnderflowException();
+        }
+        public int selectedId() { return selectedId; }
+        public int slot() { return slot; }
+        public int threshold() { return threshold; }
+        public int model() { return model; }
+        public int zoom() { return zoom; }
+        public int rotationX() { return rotationX; }
+        public int rotationY() { return rotationY; }
+        public int rotationZ() { return rotationZ; }
+        public int offsetX() { return offsetX; }
+        public int offsetY() { return offsetY; }
+        /** 0 none, 1 note, 2 bought, 3 placeholder. */
+        public int templateKind() { return templateKind; }
+        public int templateId() { return templateId; }
+        public int linkedItemId() { return linkedItemId; }
+    }
+    public static Optional<ItemAppearance> itemAppearance(int itemId, int quantity) {
+        return read("titan.game.read.itemAppearance.v1", ItemAppearance::new, itemId, quantity);
+    }
+
     public static final class Friend {
         private final String name, previousName;
         private final int world, rank;
@@ -196,6 +253,145 @@ public final class GameData {
         public int keyIdleMillis() { return keyIdleMillis; }
         /** Milliseconds since 1970. */
         public long mousePressedAt() { return mousePressedAt; }
+    }
+
+    /** Integer orbit target and movement values. The two ground axes are X and Z. */
+    public static final class CameraMotion {
+        private final int mode;
+        private final int focalX;
+        private final int focalHeight;
+        private final int focalZ;
+        private final int speed;
+        private final int modifiedSpeed;
+        private final int velocity;
+        private final int direction;
+        private final int verticalDirection;
+        private final int speedModifier;
+        private CameraMotion(Reader in) {
+            mode = in.i32();
+            focalX = in.i32();
+            focalHeight = in.i32();
+            focalZ = in.i32();
+            speed = in.i32();
+            modifiedSpeed = in.i32();
+            velocity = in.i32();
+            direction = in.i32();
+            verticalDirection = in.i32();
+            speedModifier = in.i32();
+        }
+        public int mode() { return mode; }
+        public int focalX() { return focalX; }
+        public int focalHeight() { return focalHeight; }
+        public int focalZ() { return focalZ; }
+        public int speed() { return speed; }
+        public int modifiedSpeed() { return modifiedSpeed; }
+        public int velocity() { return velocity; }
+        public int direction() { return direction; }
+        public int verticalDirection() { return verticalDirection; }
+        public int speedModifier() { return speedModifier; }
+    }
+    public static Optional<CameraMotion> cameraMotion() {
+        return read("titan.game.read.cameraMotion.v1", CameraMotion::new);
+    }
+
+    /** Top-level traversal bounds in tiles. End coordinates are exclusive. */
+    public static final class SceneRange {
+        private final int radius;
+        private final int cameraTileX;
+        private final int cameraTileZ;
+        private final int cameraDeltaX;
+        private final int cameraDeltaZ;
+        private final int minX;
+        private final int minZ;
+        private final int endX;
+        private final int endZ;
+        private SceneRange(Reader in) {
+            radius = in.i32();
+            cameraTileX = in.i32();
+            cameraTileZ = in.i32();
+            cameraDeltaX = in.i32();
+            cameraDeltaZ = in.i32();
+            minX = in.i32();
+            minZ = in.i32();
+            endX = in.i32();
+            endZ = in.i32();
+        }
+        public int radius() { return radius; }
+        public int cameraTileX() { return cameraTileX; }
+        public int cameraTileZ() { return cameraTileZ; }
+        public int cameraDeltaX() { return cameraDeltaX; }
+        public int cameraDeltaZ() { return cameraDeltaZ; }
+        public int minX() { return minX; }
+        public int minZ() { return minZ; }
+        public int endX() { return endX; }
+        public int endZ() { return endZ; }
+    }
+    public static Optional<SceneRange> sceneRange() {
+        return read("titan.game.read.sceneRange.v1", SceneRange::new);
+    }
+
+    /** Raw tile settings and bridge flag from plane one. This does not predict GPU visibility. */
+    public static final class TileVisibility {
+        private final int flags;
+        private final boolean bridge;
+        private TileVisibility(Reader in) {
+            flags = in.i32();
+            int crossing = in.i32();
+            if (flags < 0 || flags > 255 || (crossing & ~1) != 0) throw new BufferUnderflowException();
+            bridge = crossing == 1;
+        }
+        public int flags() { return flags; }
+        public boolean bridge() { return bridge; }
+        public boolean underRoof() { return (flags & 4) != 0; }
+        public boolean visibleBelow() { return (flags & 8) != 0; }
+    }
+    public static Optional<TileVisibility> tileVisibility(int plane, int x, int z) {
+        return read("titan.game.read.tileVisibility.v1", TileVisibility::new, plane, x, z);
+    }
+
+    /** Most recent top-level roof selection and effective plane after client clamping. */
+    public static final class RoofSelection {
+        private final int plane;
+        private final int selectedPlane;
+        private final int effectivePlane;
+        private final boolean cameraLocked;
+        private RoofSelection(Reader in) {
+            plane = in.i32();
+            selectedPlane = in.i32();
+            effectivePlane = in.i32();
+            int locked = in.i32();
+            if ((locked & ~1) != 0 || plane < 0 || plane > 7 || selectedPlane < 0 || selectedPlane > 7
+                || (effectivePlane != selectedPlane && effectivePlane != plane)) throw new BufferUnderflowException();
+            cameraLocked = locked == 1;
+        }
+        public int plane() { return plane; }
+        public int selectedPlane() { return selectedPlane; }
+        public int effectivePlane() { return effectivePlane; }
+        public boolean cameraLocked() { return cameraLocked; }
+    }
+    public static Optional<RoofSelection> roofSelection() {
+        return read("titan.game.read.roofSelection.v1", RoofSelection::new);
+    }
+
+    /** Native player menu slot. Priority means a nonzero policy byte. Other inputs can change menu ordering. Generation counts observed replacements within one menu root. */
+    public static final class PlayerOption {
+        private final int policy;
+        private final int generation;
+        private final String label;
+        private PlayerOption(Reader in) {
+            policy = in.i32();
+            generation = in.i32();
+            label = in.text();
+            if (policy < 0 || policy > 255 || generation < 0 || label.length() >= 256 || label.indexOf(0) >= 0)
+                throw new BufferUnderflowException();
+        }
+        public int policy() { return policy; }
+        public int generation() { return generation; }
+        public String label() { return label; }
+        public boolean priority() { return policy != 0; }
+    }
+    public static Optional<List<PlayerOption>> playerOptions() {
+        return read("titan.game.read.playerOptions.v1", in -> in.rows(8, PlayerOption::new));
     }
 
     /** The tile of the top-level scene which the game's own "Walk here" goes to. SDK 193. */
@@ -346,6 +542,60 @@ public final class GameData {
         public int childIndex() { return childIndex; }
         public long incarnation() { return incarnation; }
     }
+    /** The component's own click mask precedes child overrides. Unavailable fields differ from zero and empty text. */
+    public static final class WidgetMetadata {
+        private final int known;
+        private final int[] values = new int[6];
+        private final String verb;
+        private WidgetMetadata(Reader in) {
+            known = in.i32();
+            if (known <= 0 || known > 127 || in.bytes.remaining() % 4 != 0) throw new BufferUnderflowException();
+            for (int i = 0; i < values.length; ++i) values[i] = in.i32();
+            for (int i = 2; i <= 3; ++i)
+                if ((known & (1 << i)) != 0 && (values[i] & ~1) != 0) throw new BufferUnderflowException();
+            verb = in.text();
+        }
+        private OptionalInt value(int field) { return (known >> field & 1) != 0 ? OptionalInt.of(values[field]) : OptionalInt.empty(); }
+        public OptionalInt clickMask() { return value(0); }
+        public OptionalInt fontId() { return value(1); }
+        public Optional<Boolean> textShadowed() { return value(2).isPresent() ? Optional.of(values[2] != 0) : Optional.empty(); }
+        public Optional<Boolean> isIf3() { return value(3).isPresent() ? Optional.of(values[3] != 0) : Optional.empty(); }
+        public OptionalInt dragDeadZone() { return value(4); }
+        public OptionalInt dragDeadTime() { return value(5); }
+        public Optional<String> targetVerb() { return (known & 64) != 0 ? Optional.of(verb) : Optional.empty(); }
+    }
+    public static final class WidgetDrag {
+        private final int active, time;
+        private final Optional<WidgetRef> source, target;
+        private WidgetDrag(Reader in) {
+            active = in.i32();
+            time = in.i32();
+            if ((active & ~1) != 0 || time < 0) throw new BufferUnderflowException();
+            source = widget(in);
+            target = widget(in);
+        }
+        private static Optional<WidgetRef> widget(Reader in) {
+            WidgetRef ref = new WidgetRef(in);
+            if (ref.packedId == -1 && ref.childIndex == -1 && ref.incarnation == 0) return Optional.empty();
+            if (ref.packedId < 0 || ref.childIndex < -1 || ref.childIndex > 65535 || ref.incarnation == 0)
+                throw new BufferUnderflowException();
+            return Optional.of(ref);
+        }
+        public boolean isDraggingWidget() { return active != 0; }
+        public int dragTime() { return time; }
+        public Optional<WidgetRef> draggedWidget() { return source; }
+        public Optional<WidgetRef> draggedOnWidget() { return target; }
+    }
+    public static final class WidgetComponent {
+        private final int host, group, mode;
+        private WidgetComponent(Reader in) {
+            host = in.i32(); group = in.i32(); mode = in.i32();
+            if (host < 0 || group < 0 || group > 65535) throw new BufferUnderflowException();
+        }
+        public int hostPackedId() { return host; }
+        public int groupId() { return group; }
+        public int modalMode() { return mode; }
+    }
     /** A slot of a flat widget's script-made children: the child there, with the fields a read of it has. SDK 195. */
     public static final class WidgetSlot {
         private final long incarnation;
@@ -445,6 +695,19 @@ public final class GameData {
         return read("titan.game.read.widgetFields.v1", WidgetFields::new, packedId, childIndex, 0);
     }
     public static Optional<WidgetFields> widgetFields(int packedId) { return widgetFields(packedId, -1); }
+    public static Optional<WidgetMetadata> widgetMetadata(int packedId, int childIndex) {
+        return read("titan.game.read.widgetMetadata.v1", WidgetMetadata::new, packedId, childIndex, 0);
+    }
+    public static Optional<WidgetMetadata> widgetMetadata(int packedId) { return widgetMetadata(packedId, -1); }
+    public static Optional<WidgetDrag> widgetDrag() { return read("titan.game.read.widgetDrag.v1", WidgetDrag::new); }
+    /** Interfaces opened inside components, in bucket and chain order. */
+    public static Optional<List<WidgetComponent>> componentTable() {
+        return read("titan.game.read.componentTable.v1", in -> {
+            int count = in.i32();
+            if (count < 0 || count > 4096) throw new BufferUnderflowException();
+            return in.rows(count, WidgetComponent::new);
+        });
+    }
     public static Optional<List<WidgetRef>> widgetChildren(int packedId, WidgetChildren which, int childIndex) {
         return read("titan.game.read.widgetFamily.v1", in -> in.rows(in.i32(), WidgetRef::new), packedId, childIndex, 0, which.ordinal());
     }
@@ -525,7 +788,9 @@ public final class GameData {
             if (size < 0 || size > bytes.remaining()) throw new BufferUnderflowException();
             byte[] text = new byte[size];
             bytes.get(text);
-            bytes.position(bytes.position() + (4 - size % 4) % 4);
+            int padding = (4 - size % 4) % 4;
+            if (padding > bytes.remaining()) throw new BufferUnderflowException();
+            bytes.position(bytes.position() + padding);
             return new String(text, StandardCharsets.UTF_8);
         }
         <T> List<T> rows(int count, Function<Reader,T> row) {

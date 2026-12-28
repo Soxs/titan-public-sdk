@@ -42,6 +42,62 @@ class GameDataTest {
     private String asked() { return backend.asked.get(backend.asked.size() - 1); }
     @AfterEach void clear() { TitanRuntime.clearGameDataBackend(backend); }
 
+    @Test void cameraSceneAndPlayerOptions() {
+        with(1, 1900, -300, 2500, 12, 6, -1, -1, 0, 1);
+        GameData.CameraMotion motion = GameData.cameraMotion().orElseThrow();
+        assertEquals("titan.game.read.cameraMotion.v1 [] []", asked());
+        assertEquals(-300, motion.focalHeight()); assertEquals(2500, motion.focalZ());
+        assertEquals(-1, motion.velocity()); assertEquals(1, motion.speedModifier());
+        with(25, 32, 33, -3, 5, 7, 8, 58, 59);
+        assertTrue(GameData.cameraMotion().isEmpty());
+        GameData.SceneRange bounds = GameData.sceneRange().orElseThrow();
+        assertEquals(-3, bounds.cameraDeltaX()); assertEquals(59, bounds.endZ());
+        with(12, 1);
+        GameData.TileVisibility tile = GameData.tileVisibility(0, 2, 3).orElseThrow();
+        assertEquals("titan.game.read.tileVisibility.v1 [0, 2, 3] []", asked());
+        assertTrue(tile.bridge() && tile.visibleBelow() && tile.underRoof());
+        with(1, 3, 1, 1);
+        GameData.RoofSelection roof = GameData.roofSelection().orElseThrow();
+        assertTrue(roof.cameraLocked()); assertEquals(3, roof.selectedPlane()); assertEquals(1, roof.effectivePlane());
+        with(0, 1, "", 0, 2, "", 0, 3, "", 0, 4, "", 0, 5, "", 0, 6, "", 0, 7, "", 1, 8, "Trade");
+        List<GameData.PlayerOption> menu = GameData.playerOptions().orElseThrow();
+        assertEquals(8, menu.size()); assertTrue(menu.get(0).label().isEmpty());
+        assertEquals("Trade", menu.get(7).label()); assertTrue(menu.get(7).priority()); assertEquals(8, menu.get(7).generation());
+        backend.answer = Arrays.copyOf(backend.answer, backend.answer.length - 1);
+        assertTrue(GameData.playerOptions().isEmpty());
+        with(4, 2);
+        assertTrue(GameData.tileVisibility(0, 0, 0).isEmpty());
+        with(1, 3, 2, 1);
+        assertTrue(GameData.roofSelection().isEmpty());
+    }
+
+    @Test void widgetMetadataDragAndComponents() {
+        with(127, -2, -1, 0, 1, 7, 9, "Cast");
+        GameData.WidgetMetadata m = GameData.widgetMetadata(9, 4).orElseThrow();
+        assertEquals("titan.game.read.widgetMetadata.v1 [9, 4, 0] []", asked());
+        assertEquals(-2, m.clickMask().orElseThrow()); assertEquals(-1, m.fontId().orElseThrow());
+        assertFalse(m.textShadowed().orElseThrow()); assertTrue(m.isIf3().orElseThrow());
+        assertEquals(7, m.dragDeadZone().orElseThrow()); assertEquals(9, m.dragDeadTime().orElseThrow());
+        assertEquals("Cast", m.targetVerb().orElseThrow());
+        with(64, 0, 0, 0, 0, 0, 0, "");
+        GameData.WidgetMetadata sparse = GameData.widgetMetadata(9).orElseThrow();
+        assertTrue(sparse.isIf3().isEmpty()); assertEquals("", sparse.targetVerb().orElseThrow());
+        with(0, 4, 9, 5, 1L << 40, -1, -1, 0L);
+        GameData.WidgetDrag drag = GameData.widgetDrag().orElseThrow();
+        assertEquals("titan.game.read.widgetDrag.v1 [] []", asked());
+        assertFalse(drag.isDraggingWidget()); assertEquals(4, drag.dragTime());
+        assertEquals(1L << 40, drag.draggedWidget().orElseThrow().incarnation()); assertTrue(drag.draggedOnWidget().isEmpty());
+        with(1, 4, 9, 5, 0L, -1, -1, 0L);
+        assertTrue(GameData.widgetDrag().isEmpty());
+        with(2, 8, 60, 0, 10, 60, 3);
+        List<GameData.WidgetComponent> rows = GameData.componentTable().orElseThrow();
+        assertEquals("titan.game.read.componentTable.v1 [] []", asked());
+        assertEquals(8, rows.get(0).hostPackedId()); assertEquals(60, rows.get(1).groupId());
+        assertEquals(3, rows.get(1).modalMode());
+        with(-1);
+        assertTrue(GameData.componentTable().isEmpty());
+    }
+
     @Test void friendsAndChannelsAreReadWhole() {
         with(2, "Ann", "", 301, 2, "Bób", "Bob", 0, 0, 1, "Cad", "");
         GameData.FriendList list = GameData.friends().orElseThrow();
@@ -82,6 +138,22 @@ class GameDataTest {
         with();
         assertTrue(GameData.playSound(2277));
         assertEquals("titan.game.change.sound.v1 [2277, 1, 0] []", asked());
+    }
+
+    @Test void appearanceKeepsDefinitionsOverridesAndImageLinksSeparate() {
+        with(100, 101, 0, 45, 0, 2, 1, "Base", "Alias", "Active", "Alias");
+        GameData.NpcAppearance npc = GameData.npcAppearance(7, 3).orElseThrow();
+        assertEquals("titan.game.read.npcAppearance.v1 [7, 3] []", asked());
+        assertEquals("Alias", npc.displayName()); assertEquals("Active", npc.definitionName());
+        assertEquals(45, npc.definitionLevel()); assertEquals(0, npc.combatLevel()); assertTrue(npc.interactible());
+        with(3, 2, 3, 65538, 80, 6, 7, 8, -1, -32768, 1, 4, 2);
+        GameData.ItemAppearance image = GameData.itemAppearance(1, 5).orElseThrow();
+        assertEquals("titan.game.read.itemAppearance.v1 [1, 5] []", asked());
+        assertEquals(3, image.selectedId()); assertEquals(2, image.slot()); assertEquals(65538, image.model());
+        assertEquals(-32768, image.offsetY()); assertEquals(4, image.templateId()); assertEquals(2, image.linkedItemId());
+        with(3, 2, 3, 65538, 80);
+        assertTrue(GameData.itemAppearance(1, 5).isEmpty());
+        assertTrue(GameData.npcAppearance(7, 3).isEmpty());
     }
 
     @Test void theMenuAndLootAreReadWhole() {

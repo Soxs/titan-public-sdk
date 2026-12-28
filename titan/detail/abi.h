@@ -38,6 +38,7 @@
 /// v146 restored only the kMinSupportedSdkVersion floor described above.
 ///
 /// --- Changelog (most recent first) ---
+/// v200 -- Optional GameData observations for widgets, interfaces, the camera, scenes, player menus, NPCs and items.
 /// v199 -- Starting and connection lost, variable change context, widget, menu and script event parity.
 /// v198 -- GE inventory sales and opt-in exact final buy limits. Optional HostActionsV1 tail.
 ///
@@ -2064,7 +2065,7 @@ namespace TitanPluginSdk {
 /// Current SDK version advertised by this header. Bumped whenever a new
 /// public symbol lands in `shared/titan/`. See the changelog at the top of
 /// this file.
-constexpr uint32_t kSdkVersion = 199;
+constexpr uint32_t kSdkVersion = 200;
 
 /// Cache-definition payload tag for Native ABI v1. SDK source releases do not
 /// change this value; the records carrying it change layout only together
