@@ -771,6 +771,9 @@ struct PluginEventsV1 {
     void (*onWidgetLoaded)(void* userData, const WidgetLoadedEvent*) = nullptr;
     void (*onWidgetClosed)(void* userData, const WidgetClosedEvent*) = nullptr;
     void (*onLootReceived)(void* userData, const LootReceivedEvent*) = nullptr;
+    // SDK 199. Replaces the legacy child callback when present. A whole
+    // integer change has varbitId -1. An unresolved child has varpId -1.
+    void (*onVariableChanged)(void*, const VarbitChangedEvent*, int32_t varpId) = nullptr;
 };
 static_assert(std::is_standard_layout_v<PluginEventsV1>);
 static_assert(offsetof(PluginEventsV1, header) == 0);
@@ -1138,7 +1141,7 @@ static_assert(offsetof(PluginUiV1, panelOpenRequest) == 48);
 
 // ABI v1 golden offsets: append only; never update an existing offset.
 #if INTPTR_MAX == INT64_MAX
-static_assert(sizeof(PluginEventsV1) == 352);
+static_assert(sizeof(PluginEventsV1) == 360);
 static_assert(offsetof(PluginEventsV1, onGameTick) == 8);
 static_assert(offsetof(PluginEventsV1, onClientTick) == 16);
 static_assert(offsetof(PluginEventsV1, onProjectileSpawned) == 24);
@@ -1182,6 +1185,7 @@ static_assert(offsetof(PluginEventsV1, onScriptMoment) == 320);
 static_assert(offsetof(PluginEventsV1, onWidgetLoaded) == 328);
 static_assert(offsetof(PluginEventsV1, onWidgetClosed) == 336);
 static_assert(offsetof(PluginEventsV1, onLootReceived) == 344);
+static_assert(offsetof(PluginEventsV1, onVariableChanged) == 352);
 #endif
 
 #define TITAN_NATIVE_HOSTCOREV1_MEMBERS(X) \
@@ -1537,7 +1541,8 @@ static_assert(offsetof(PluginEventsV1, onLootReceived) == 344);
     X(onScriptMoment) \
     X(onWidgetLoaded) \
     X(onWidgetClosed) \
-    X(onLootReceived)
+    X(onLootReceived) \
+    X(onVariableChanged)
 
 // Owns immutable capability tables. The provider contains this object's
 // address, so keep the object alive and stationary while anyone can call it.

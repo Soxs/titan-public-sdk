@@ -64,6 +64,23 @@ struct ScriptWatch {
     std::vector<int32_t> after{};   ///< about to return
 };
 
+class ScriptMomentEvent;
+namespace detail {
+// The host reads the current interpreter frame. A saved event or a suspended
+// outer listener must never be a handle to a different frame.
+class ActiveScriptMoment {
+public:
+    explicit ActiveScriptMoment(const ScriptMomentEvent& event) : outer_(current_) { current_ = &event; }
+    ~ActiveScriptMoment() { current_ = outer_; }
+    ActiveScriptMoment(const ActiveScriptMoment&) = delete;
+    ActiveScriptMoment& operator=(const ActiveScriptMoment&) = delete;
+    static bool owns(const ScriptMomentEvent* event) { return current_ == event; }
+private:
+    static inline thread_local const ScriptMomentEvent* current_ = nullptr;
+    const ScriptMomentEvent* outer_;
+};
+} // namespace detail
+
 /// A script of the game's, about to run or about to return, inside the interpreter. Read widgets and variables as at
 /// any other time. The interpreter can start no other script meanwhile: those wait, as menu actions do, for the next
 /// client tick. Do little here. Do not keep the event. SDK 187.
@@ -76,28 +93,34 @@ public:
     /// Another script called this one. Its arguments are on top of the integers before it runs.
     bool nested() const { return (raw_.flags & TitanPluginSdk::ScriptMomentFlagAbi::SCRIPT_MOMENT_NESTED) != 0; }
     /// What the game started the script with, before it runs, when all of it is integers. Nothing otherwise.
-    std::optional<std::vector<int32_t>> arguments() const { return values(true); }
+    std::optional<std::vector<int32_t>> arguments() const {
+        if (!before() || nested() || !(raw_.flags & TitanPluginSdk::ScriptMomentFlagAbi::SCRIPT_MOMENT_ARGUMENTS))
+            return std::nullopt;
+        return values(true);
+    }
     /// The interpreter's integer stack: a called script's arguments, or a returning script's results, are on top.
     std::optional<std::vector<int32_t>> integers() const { return values(false); }
     /// Replaces an argument before the script starts. False when there is none such.
-    bool setArgument(int32_t index, int32_t value) const { return set(true, index, value); }
+    bool setArgument(int32_t index, int32_t value) const { return before() && !nested() && set(true, index, value); }
     /// Replaces a value on the interpreter's stack. False when there is none such.
     bool setInteger(int32_t index, int32_t value) const { return set(false, index, value); }
 
 private:
-    static std::optional<std::vector<int32_t>> values(bool arguments) {
+    std::optional<std::vector<int32_t>> values(bool arguments) const {
+        if (!detail::ActiveScriptMoment::owns(this)) return std::nullopt;
         auto* backend = detail::backend();
         std::vector<int32_t> result(64);
         for (int attempt = 0; backend && attempt < 2; ++attempt) {
             const int32_t count = backend->scriptMomentValues(arguments, result.data(), static_cast<uint32_t>(result.size()));
-            if (count < 0) return std::nullopt;
+            if (count < 0 || count > 4096) return std::nullopt;
             const bool whole = static_cast<size_t>(count) <= result.size();
             result.resize(static_cast<size_t>(count));
             if (whole) return result;
         }
         return std::nullopt;
     }
-    static bool set(bool argument, int32_t index, int32_t value) {
+    bool set(bool argument, int32_t index, int32_t value) const {
+        if (index < 0 || !detail::ActiveScriptMoment::owns(this)) return false;
         auto* backend = detail::backend();
         return backend && backend->setScriptMomentValue(argument, index, value) != 0;
     }
@@ -668,13 +691,17 @@ private:
     const TitanPluginSdk::ItemContainerChangedEvent* raw_ = nullptr;
 };
 
-/// Varbit-changed event. Read-only view over the raw ABI struct; carries
-/// the varbit id plus the resolved old/new values. Delivered only on actual
-/// value changes (no-op SetVarbit writes are filtered by the host).
+/// Changed integer slice or whole variable. SDK 199 adds a parent ID to
+/// the wrapper. Whole-variable events carry child ID -1 and both signed words.
 /// Added in SDK 21.
 class VarbitChangedEvent {
 public:
-    explicit VarbitChangedEvent(const TitanPluginSdk::VarbitChangedEvent* raw) : raw_(raw) {}
+    explicit VarbitChangedEvent(const TitanPluginSdk::VarbitChangedEvent* raw, int32_t parent = -1)
+        : raw_(raw), parent_(parent) {}
+
+    /// Parent integer variable, or -1 when the parent could not be resolved.
+    int32_t varpId() const { return parent_; }
+    bool isWholeVarp() const { return raw_ && raw_->varbitId == -1 && parent_ >= 0; }
 
     int32_t varbitId() const  { return raw_ ? raw_->varbitId  : 0; }
     int32_t oldValue() const  { return raw_ ? raw_->oldValue  : 0; }
@@ -682,16 +709,17 @@ public:
     int32_t gameTick() const  { return raw_ ? raw_->gameTick  : 0; }
 
     /// Convenience accessors.
-    int32_t delta() const     { return newValue() - oldValue(); }
+    int32_t delta() const     { return static_cast<int32_t>(static_cast<uint32_t>(newValue()) - static_cast<uint32_t>(oldValue())); }
 
     const TitanPluginSdk::VarbitChangedEvent* raw() const { return raw_; }
 
 private:
     const TitanPluginSdk::VarbitChangedEvent* raw_ = nullptr;
+    int32_t parent_ = -1;
 };
 
 /// Game-state-changed event. Read-only view over native Client.GameState
-/// transitions accepted by SetGameState. Loading (25) is exposed in SDK 126.
+/// transitions including Starting (0), Loading (25) and ConnectionLost (40).
 /// Added in SDK 91.
 class GameStateChangedEvent {
 public:

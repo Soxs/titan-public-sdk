@@ -2078,9 +2078,11 @@ interface MenuEntryAdded extends PostMenuSort {
     getOption(): string;
     getTarget(): string;
     getOpcode(): number;
+    getType(): number;
     getIdentifier(): number;
     getActionParam0(): number;
     getActionParam1(): number;
+    getItemId(): number;
 }
 
 /** RuneLite-style live menu editing; also available through state.client.menu. */
@@ -2145,14 +2147,16 @@ interface ScriptEvent {
     readonly intResults: number[];
 }
 
-/** Delivered to `onVarbitChanged` when a varbit's resolved value actually
- * changes (no-op SetVarbit writes are filtered by the host). Added in SDK 21. */
+/** Exact child changes and game-tick integer differences. SDK 199 adds the
+ * parent ID and whole-word events for changes outside the known child masks. */
 interface VarbitChangedEvent {
-    /** Varbit type id (index into the VarBitType cache). */
+    /** Parent variable ID, or -1 when unavailable. */
+    readonly varpId: number;
+    /** Child ID, or -1 for a change to bits outside all known child masks. */
     readonly varbitId: number;
-    /** Resolved value of the varbit before the write. */
+    /** Previous slice or signed whole value. */
     readonly oldValue: number;
-    /** Resolved value of the varbit after the write. */
+    /** New slice or signed whole value. */
     readonly newValue: number;
     /** Current game tick captured at dispatch, or 0 if unavailable. */
     readonly gameTick: number;
@@ -5128,11 +5132,13 @@ interface PanelElement {
     // Login / account switch (Super Profiles port).
     enum LoginGameState {
         Unknown = -1,
+        Starting = 0,
         LoginScreen = 10,
         LoginAuthenticator = 11,
         LoggingIn = 20,
         Loading = 25,
         LoggedIn = 30,
+        ConnectionLost = 40,
         HoppingWorld = 45,
     }
 

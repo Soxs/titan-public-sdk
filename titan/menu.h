@@ -278,6 +278,15 @@ public:
         : event_(event ? *event : TitanPluginSdk::MenuLifecycleEvent{}) {}
     Menu getMenu() const { return Menu::forGeneration(event_.menu.generation); }
     MenuEntry getMenuEntry() const { return MenuEntry{event_.entry}; }
+    /// EntryAdded carries a live handle. Read through it so edits made in this callback are visible.
+    std::string getOption() const { return getMenuEntry().getOption(); }
+    std::string getTarget() const { return getMenuEntry().getTarget(); }
+    uint32_t getOpcode() const { return getMenuEntry().getOpcode(); }
+    MenuAction::Id getType() const { return getMenuEntry().getType(); }
+    int32_t getIdentifier() const { return getMenuEntry().getIdentifier(); }
+    int32_t getActionParam0() const { return getMenuEntry().getParam0(); }
+    int32_t getActionParam1() const { return getMenuEntry().getParam1(); }
+    int32_t getItemId() const { return getMenuEntry().getItemId(); }
     uint64_t generation() const { return event_.menu.generation; }
     int32_t getIndex() const { return event_.index; }
     const TitanPluginSdk::MenuState& state() const { return event_.menu; }

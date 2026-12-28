@@ -1,0 +1,118 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.titan",
+    "module": "titan-plugin-api",
+    "version": "0.2.30",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.inject",
+          "module": "guice",
+          "version": {
+            "requires": "7.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "titan-plugin-api-0.2.30.jar",
+          "url": "titan-plugin-api-0.2.30.jar",
+          "size": 9362132,
+          "sha512": "14fb43e6315cfef319a6630a9e9b6ce77585154768f5043faf26caad7145efc3e885f090db1e2a555a64fbb9adece3eb2dd8e8ec09f9d97c91058bdb88d1509e",
+          "sha256": "7dd3be93ee78d29a1e6bb72efa285d795cac09981ce0c82df6a03d110de8d7a0",
+          "sha1": "0f2614945762fbeba54b0fd52fd45f02aedb89a4",
+          "md5": "b7b52cf8fb180925edc3f946bb162976"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.inject",
+          "module": "guice",
+          "version": {
+            "requires": "7.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "titan-plugin-api-0.2.30.jar",
+          "url": "titan-plugin-api-0.2.30.jar",
+          "size": 9362132,
+          "sha512": "14fb43e6315cfef319a6630a9e9b6ce77585154768f5043faf26caad7145efc3e885f090db1e2a555a64fbb9adece3eb2dd8e8ec09f9d97c91058bdb88d1509e",
+          "sha256": "7dd3be93ee78d29a1e6bb72efa285d795cac09981ce0c82df6a03d110de8d7a0",
+          "sha1": "0f2614945762fbeba54b0fd52fd45f02aedb89a4",
+          "md5": "b7b52cf8fb180925edc3f946bb162976"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-plugin-api-0.2.30-sources.jar",
+          "url": "titan-plugin-api-0.2.30-sources.jar",
+          "size": 4910692,
+          "sha512": "eff595083e854679c6b5580b6874843a66d4d7ec4970f04426283f2ac4e1fe12e4e5dfa325eaaf39ef3df4718061e43d374060aad5274ba45a17bc4e30d1faf4",
+          "sha256": "64c7d6b321a781e360bf62429baf4bdcf0bf4c39b6aa9f45d91cac5eb046bce5",
+          "sha1": "9b43f9091c124e54efe2f0d770259d29c8cc99bb",
+          "md5": "b1685e8b4773b39244e6e5a60242fd53"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-plugin-api-0.2.30-javadoc.jar",
+          "url": "titan-plugin-api-0.2.30-javadoc.jar",
+          "size": 22854450,
+          "sha512": "096af3907e2547b4839be8ca72332fc3cdce9174d307133c2a3a410fe450e3c3e798de59aa81d57cdd8580dae48308688acbe75561e3a3de7899c0b83e35ba2e",
+          "sha256": "aa6b9e2829b17e119ee7baa177e5f91076bce729fc265e7b5732361ee3e07038",
+          "sha1": "fe999ca7600ab1e9d211f4bf89f0a6e1323504f2",
+          "md5": "c5a972dc856a26ffda40a7c94c3704d3"
+        }
+      ]
+    }
+  ]
+}

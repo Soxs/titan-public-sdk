@@ -289,9 +289,9 @@ public:
     /// what was looted. SDK 194.
     virtual void onLootReceived(const LootReceivedEvent&) {}
 
-    /// Called when a varbit's resolved value changes. Fires only when the
-    /// new value actually differs from the old value (no-op writes are
-    /// filtered by the host). Added in SDK 21.
+    /// Changed integer slices arrive in child ID order. In SDK 199 a final
+    /// whole-word event covers changes outside all known child masks.
+    /// Check isWholeVarp() before using varbitId() as an index.
     virtual void onVarbitChanged(const VarbitChangedEvent&) {}
 
     /// Called for every chat line the native pipeline adds to the chatbox:
@@ -805,6 +805,9 @@ inline void thunkOnScriptFired(void* ud, const TitanPluginSdk::ScriptFiredEvent*
     ScriptEvent wrapper{e};
     self(ud)->onScriptFired(wrapper);
 }
+inline void thunkOnVariableChanged(void* ud, const TitanPluginSdk::VarbitChangedEvent* e, int32_t parent) {
+    if (e) self(ud)->onVarbitChanged(VarbitChangedEvent{e, parent});
+}
 inline void thunkOnVarbitChanged(void* ud, const TitanPluginSdk::VarbitChangedEvent* e) {
     if (!e) return;
     VarbitChangedEvent wrapper{e};
@@ -1120,7 +1123,10 @@ inline void thunkOnLootReceived(void* ud, const TitanPluginSdk::LootReceivedEven
     if (event) self(ud)->onLootReceived({event->number});
 }
 inline void thunkOnScriptMoment(void* ud, const TitanPluginSdk::ScriptMomentEvent* event) {
-    if (event) self(ud)->onScriptMoment(ScriptMomentEvent(*event));
+    if (!event) return;
+    ScriptMomentEvent moment(*event);
+    ActiveScriptMoment active(moment);
+    self(ud)->onScriptMoment(moment);
 }
 
 template<class PluginT>
@@ -1182,6 +1188,7 @@ inline void populatePluginApi(PluginT* concrete, TitanPluginSdk::PluginApi* outA
     outApi->onMenuEntryAdded = &GuardedPluginCallback<&thunkOnMenuEntryAdded>::invoke;
     outApi->onKeyEvent = &GuardedPluginCallback<&thunkOnKeyEvent>::invoke;
     outApi->onVarbitChanged = &GuardedPluginCallback<&thunkOnVarbitChanged>::invoke;
+    outApi->onVariableChanged = &GuardedPluginCallback<&thunkOnVariableChanged>::invoke;
     outApi->onChatMessage = &GuardedPluginCallback<&thunkOnChatMessage>::invoke;
     outApi->onChatMessageWithInsertion = &GuardedPluginCallback<&thunkOnChatMessageWithInsertion>::invoke;
     outApi->onSoundPlayed = &GuardedPluginCallback<&thunkOnSoundPlayed>::invoke;

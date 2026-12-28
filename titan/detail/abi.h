@@ -38,6 +38,7 @@
 /// v146 restored only the kMinSupportedSdkVersion floor described above.
 ///
 /// --- Changelog (most recent first) ---
+/// v199 -- Starting and connection lost, variable change context, widget, menu and script event parity.
 /// v198 -- GE inventory sales and opt-in exact final buy limits. Optional HostActionsV1 tail.
 ///
 /// v197 -- Compact panel controls: Panel::row, iconButton, segmented and search, and a description under a
@@ -2063,7 +2064,7 @@ namespace TitanPluginSdk {
 /// Current SDK version advertised by this header. Bumped whenever a new
 /// public symbol lands in `shared/titan/`. See the changelog at the top of
 /// this file.
-constexpr uint32_t kSdkVersion = 198;
+constexpr uint32_t kSdkVersion = 199;
 
 /// Cache-definition payload tag for Native ABI v1. SDK source releases do not
 /// change this value; the records carrying it change layout only together
@@ -3386,11 +3387,13 @@ struct WorldMetadataState {
 /// Native Client.GameState enum exposed via `HostApi::getLoginAccountState()`.
 namespace LoginGameStateAbi {
     constexpr int32_t UNKNOWN             = -1;
+    constexpr int32_t STARTING            = 0;
     constexpr int32_t LOGIN_SCREEN        = 10;
     constexpr int32_t LOGIN_AUTHENTICATOR = 11;
     constexpr int32_t LOGGING_IN          = 20;
     constexpr int32_t LOADING             = 25;
     constexpr int32_t LOGGED_IN           = 30;
+    constexpr int32_t CONNECTION_LOST     = 40;
     constexpr int32_t HOPPING             = 45;
 }
 
@@ -3503,19 +3506,14 @@ struct LootReceivedEvent {
     int32_t number;
 };
 
-/// Event payload delivered to plugins when a varbit's resolved value changes.
-/// Fires only after SET_VARBIT has been observed to actually change the
-/// extracted bit-field (no-op writes are filtered out by the host).
-/// Added in SDK 21.
+/// Changed integer slice or whole word. The SDK 199 callback supplies
+/// the parent separately to preserve this SDK 21 record's layout.
 struct VarbitChangedEvent {
-    /// Varbit type id (index into the VarBitType cache), i.e. the first arg
-    /// passed to the native SetVarbit function.
+    /// Child ID, or -1 for the whole word via onVariableChanged.
     int32_t varbitId = 0;
-    /// Resolved value of the varbit before the write (using the VarBitType
-    /// entry's baseVarp + low/high bit range to extract from the VarPlayer
-    /// array).
+    /// Previous resolved slice or signed word.
     int32_t oldValue = 0;
-    /// Resolved value of the varbit after the write.
+    /// New resolved slice or signed word.
     int32_t newValue = 0;
     /// Current game tick (Client.getTickCount) captured at dispatch time;
     /// 0 if the tick-count offset is unavailable.
@@ -3523,7 +3521,7 @@ struct VarbitChangedEvent {
 };
 
 /// Event payload delivered when native SetGameState accepts a state change.
-/// Values are LoginGameStateAbi native client values, including LOADING (25).
+/// Native values include STARTING (0), LOADING (25) and CONNECTION_LOST (40).
 /// Added in SDK 91.
 struct GameStateChangedEvent {
     int32_t oldState = LoginGameStateAbi::UNKNOWN;
@@ -5951,6 +5949,9 @@ struct PluginApi {
     void (*onWidgetClosed)(void* userData, const WidgetClosedEvent*) = nullptr;
     // SDK 194 optional tail, on the game thread.
     void (*onLootReceived)(void* userData, const LootReceivedEvent*) = nullptr;
+    // SDK 199. Replaces the legacy child callback when present. A whole
+    // integer change has varbitId -1. An unresolved child has varpId -1.
+    void (*onVariableChanged)(void*, const VarbitChangedEvent*, int32_t varpId) = nullptr;
 };
 
 /// Historical local embedding signatures. These tables must never cross a

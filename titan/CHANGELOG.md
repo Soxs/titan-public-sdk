@@ -16,6 +16,15 @@ in `PUBLIC_API.md`.
 
 ---
 
+## v199 -- Client events and widget hierarchy
+
+- Added Starting (0) and ConnectionLost (40) for state reads and transitions.
+- Added parent IDs and sampled integer variable changes. The optional
+  `PluginEventsV1::onVariableChanged` callback preserves existing payloads and floor 154.
+- Fixed widget identity and visibility across subinterfaces and sparse dynamic children.
+- Menu insertion callbacks follow parent order and expose the live item ID and action type.
+- Script argument and stack access follows the active callback across nested execution.
+
 ## v198 -- Grand Exchange order queue
 
 - Added inventory sales and opt-in exact final buy limits to C++, Java and JS/TS.

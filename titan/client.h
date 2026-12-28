@@ -1948,11 +1948,13 @@ namespace state { inline ::titan::ProxyFacade proxy() { return ::titan::ProxyFac
 /// Native client game state values exposed by `Client.getGameState()`.
 enum class LoginGameState {
     Unknown = TitanPluginSdk::LoginGameStateAbi::UNKNOWN,
+    Starting = TitanPluginSdk::LoginGameStateAbi::STARTING,
     LoginScreen = TitanPluginSdk::LoginGameStateAbi::LOGIN_SCREEN,
     LoginAuthenticator = TitanPluginSdk::LoginGameStateAbi::LOGIN_AUTHENTICATOR,
     LoggingIn = TitanPluginSdk::LoginGameStateAbi::LOGGING_IN,
     Loading = TitanPluginSdk::LoginGameStateAbi::LOADING,
     LoggedIn = TitanPluginSdk::LoginGameStateAbi::LOGGED_IN,
+    ConnectionLost = TitanPluginSdk::LoginGameStateAbi::CONNECTION_LOST,
     HoppingWorld = TitanPluginSdk::LoginGameStateAbi::HOPPING,
 };
 

@@ -11,7 +11,9 @@ public final class MenuEntryAdded {
     public String getOption() { return entry.getOption(); }
     public String getTarget() { return entry.getTarget(); }
     public int getOpcode() { return entry.getOpcode(); }
+    public int getType() { return entry.getType(); }
     public int getIdentifier() { return entry.getIdentifier(); }
     public int getActionParam0() { return entry.getParam0(); }
     public int getActionParam1() { return entry.getParam1(); }
+    public int getItemId() { return entry.getItemId(); }
 }

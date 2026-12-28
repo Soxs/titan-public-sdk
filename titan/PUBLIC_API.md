@@ -1,4 +1,4 @@
-# Titan Plugin SDK -- public symbol inventory (v198)
+# Titan Plugin SDK -- public symbol inventory (v199)
 
 `Client.lookupWorldEntity(index, expectedParent, expectedEntity)` reads one
 top-level world-entity slot on the game thread in C++, Java and JavaScript.
@@ -1730,7 +1730,7 @@ auto-marshalled onto the game thread where required.
 | `titan::state::widgets()` | `WidgetsFacade` | Compatibility facade: `find(packedId)`, `children(parentPackedId)` (SDK v38+; preserves empty native slots; sized to the true child count via the SDK 124 sizing probe, up to 2,048 per call), `findByText(query)` (SDK v39+; primary-text substring match, case-sensitive), `setText(packedId, text)` (SDK v51+), `setText(parentPackedId, slot, text)` (SDK v63+), `WidgetsFacade::pack(group, child)`, `interact(opcode, identifier, param0, param1)`. `identifier` is the menu-entry identifier, not a widget packed id; `interact` returns action accepted / queued, not state already changed. Returned `Widget` handles expose accessor methods such as `packedId()`, `dynamicParentPackedId()`, `dynamicChildSlot()`, `rootPackedId()`, `dynamicPath()`, `spriteId()` (SDK v110+, primary native sprite id or `-1`), `modelType()` and `modelId()` (SDK v146+; the client's model source kind, matching RuneLite's `WidgetModelType` from 0 none to 6 NPC chathead by index, and the model, NPC or item id it selects, each `-1` when unavailable), `text()`, `name()` and `actions()` (SDK v159; live reads at the retained address of the op base and op strings behind RuneLite's `Widget.getName()` / `getActions()`, for flat widgets and dynamic children: `std::optional<std::string>` and `std::optional<std::vector<std::string>>`, `nullopt` when the host cannot read them, an empty name when unset, empty strings for unset slots and an empty vector when the widget has no op array; Java `name()` / `actions()` / `opsAvailable()` and JS/TS `name()` / `actions()` / `opsAvailable()` use `null` for unset slots and a missing op array, as RuneLite does), `exists()`, `snapshot()`, `setText(text)`, and `interact(opcode, identifier[, childSlot])`. SDK 176 also provides [named widget interaction](#named-widget-interaction-sdk-176). Accessor reads resolve the retained live path through the host's internal widget resolver; `WidgetSnapshot` is the explicit frozen value returned by `snapshot()`. Operations re-resolve the retained path and fail closed for stale segments. Current offset bundles use native EASTL range assignment for widget text up to 256 UTF-8 bytes; older bundles retain the 22-byte inline fallback. |
 | `titan::state::idle()` | `IdleFacade` | `remaining()` (ms), `reset()` |
 | `titan::state::proxy()` | `ProxyFacade` | `list()` returns only stable proxy id/label; `setRoute(id)` selects a proxy (`""` means Direct); `status()` reports route generation/kind, sanitized failure stage/code, and whether the current generation's egress probe is ready. The measured egress address, endpoints, and credentials are never exposed. SDK 97. |
-| `titan::state::login()` | `LoginFacade` | `snapshot()`, `state()` (including native `LoginGameState::Loading` = 25 in SDK v126+), `isLoggedIn()` (native `LoginGameState::LoggedIn`), `isWorldReady()` (local player / world view / scene ready), `setUsername/setPassword/...`, `setCharacter(...)`, `resetCharacter()`, and SDK 97 `submitLauncherCredentials()`. For a staged Jagex profile, the submit call holds Enter through a login-screen update and releases it on the next poll or cancellation. It is guarded to the exact login screen and Jagex launcher index and reports operation acceptance, not completed authentication. The later post-authentication `advanceClickToPlay()` action remains separate. |
+| `titan::state::login()` | `LoginFacade` | `snapshot()`, `state()` (including `Starting` = 0, `Loading` = 25 and `ConnectionLost` = 40), `isLoggedIn()` (native `LoginGameState::LoggedIn`), `isWorldReady()` (local player / world view / scene ready), `setUsername/setPassword/...`, `setCharacter(...)`, `resetCharacter()`, and SDK 97 `submitLauncherCredentials()`. For a staged Jagex profile, the submit call holds Enter through a login-screen update and releases it on the next poll or cancellation. It is guarded to the exact login screen and Jagex launcher index and reports operation acceptance, not completed authentication. The later post-authentication `advanceClickToPlay()` action remains separate. |
 | `titan::state::walk()` | `WalkFacade` | `toScene(sx, sy)`, `toWorld(wx, wy, plane)`, `to(Tile)`, `to(WorldPoint)` |
 | `titan::state::itemContainer(id)` | `optional<ItemContainerSnapshot>` | Native `ClientInvCache` container read. Pass `titan::InventoryID::*` or a raw int. Returns nullopt when the cache has no matching entry or its analyzer-provided layout fails validation. Added in SDK 26; fixed ABI export capacity raised to 2,048 occupied entries in SDK 111. |
 | `titan::state::itemDef(id)` | `optional<ItemComposition>` | Runtime ItemDef (varbit/varp transforms + inventory-action positional gaps preserved). SDK 107 adds the fixed 5-by-20 live opcode-43 `subOps` matrix. Falls back to the raw cache definition when `ITEM_DEF_LOOKUP` is unmapped; check `.runtimeResolved`. Mirrors RuneLite's `Client.getItemDefinition`. Added in SDK 26; action buffer widened in SDK 60. |
@@ -2222,7 +2222,7 @@ class.
 | `KeyInputEvent` | `void onKeyEvent(KeyInputEvent&)` -- real keydown, keyup and typed character input before game processing. `consume()` suppresses input; `replaceWith(vk, optionalMods)` replaces a key pair. Runs synchronously on the input thread; see the keyboard contract below. Added in SDK 157. |
 | `ScriptEvent` | `void onScriptFired(const ScriptEvent&)` |
 | `ScriptMomentEvent` | `void onScriptMoment(const ScriptMomentEvent&)` -- the scripts `watchScripts` named, before they run and before they return. Inside the interpreter. [The game's scripts](#the-games-scripts-sdk-187) |
-| `VarbitChangedEvent` | `void onVarbitChanged(const VarbitChangedEvent&)` |
+| `VarbitChangedEvent` | `void onVarbitChanged(const VarbitChangedEvent&)` with `varpId()`, `varbitId()`, `isWholeVarp()`, `oldValue()`, `newValue()` and `gameTick()` |
 | `StatChangedEvent` | `void onStatChanged(const StatChangedEvent&)` receives `skill`, `xp`, `level` and `boostedLevel` on the client thread. Java plugins subscribe to `net.titan.api.events.StatChanged` and use the four corresponding accessors. JavaScript plugins implement `onStatChanged(event)` with the numeric skill ID and the same field names. |
 | `WorldChangedEvent` | `void onWorldChanged(const WorldChangedEvent&)` reports each observed, completed world selection, including repeated selections of the same world. The event has no fields. |
 | `CanvasSizeChangedEvent` | `void onCanvasSizeChanged(const CanvasSizeChangedEvent&)` supplies the new game drawable `width` and `height` in physical pixels. Callbacks run on the game thread in resize order. Equal consecutive sizes are suppressed. |
@@ -2247,6 +2247,20 @@ class.
 | -- | `void onSettingChanged(const char* settingKey)` |
 | `CrossTabChange` | `void onCrossTabChanged(const CrossTabChange&)` -- a key in this plugin's Cross-Tab Store namespace changed, the instance just bound (one `Replay` per key), or one of its own writes has an outcome. Runs on the game thread whether or not the plugin is enabled; never carries the value. Added in SDK 141. |
 | -- | Side panels: register in the constructor with `panel(id, title, build).onAction(fn).icon("awesome:gear" \| "lucide:house" \| "phosphor:gear:bold" \| glyph).iconColor(0xAARRGGBB).image(path)`. The `build` lambda runs render-thread on the controller and does NOT dispatch titan:: queries -- see threading note. SDK 65+, icon specs/colour SDK 80+. |
+
+**Integer variable events (SDK 199, Java 0.2.30).** An exact child write is
+delivered immediately. Changes outside that stream are compared at game ticks
+once integer storage and the cache are ready. The first sample after a reset,
+a failed read or a storage change establishes a baseline. Multiple unsampled
+writes can collapse into one net change. Long variables are outside this stream.
+
+Children of a changed word arrive in ascending ID order, including overlapping
+definitions. If other bits changed, a final event has child ID `-1` and carries
+the complete signed old and new words. A parent ID of `-1` means unknown.
+Existing native plugins receive child events through the original ABI. The
+optional parent-aware callback uses the unchanged v1 record and a separate
+parent argument. JS uses the read-only `varpId` and `varbitId` properties.
+RuneLite receives its standard parent ID, child ID and new value.
 
 `onMainLoop` does not advance the gameplay caches. Static definition lookups
 remain available before login; live queries must be gated on world readiness:

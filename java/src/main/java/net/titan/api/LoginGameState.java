@@ -4,11 +4,13 @@ package net.titan.api;
 /// Matches the C++ {@code titan::LoginGameState} enum.
 public enum LoginGameState {
     UNKNOWN(-1),
+    STARTING(0),
     LOGIN_SCREEN(10),
     LOGIN_AUTHENTICATOR(11),
     LOGGING_IN(20),
     LOADING(25),
     LOGGED_IN(30),
+    CONNECTION_LOST(40),
     HOPPING(45);
 
     private final int id;
