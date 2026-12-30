@@ -117,7 +117,7 @@ struct SceneFrameWorldData {
     uint32_t structSize=sizeof(SceneFrameWorldData), version=1;
     uint64_t frameId=0, contextKey=0;
     int32_t baseX=0, baseY=0, plane=0, focusX=0, focusY=0;
-    uint32_t flags=0; // 1: root origin valid, 2: focus valid, 4: instanced root.
+    uint32_t flags=0; // 1: root origin valid, 2: focus valid, 4: instanced root, 8: verified 104x104 identity root.
     const SceneTerrainMetadata* terrain=nullptr;
     const SceneEntityMetadata* entities=nullptr;
     uint32_t terrainCount=0, entityCount=0;

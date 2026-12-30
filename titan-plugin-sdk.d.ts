@@ -3063,6 +3063,78 @@ interface CrossTabFacade {
     info(plugin: Plugin, key: string): CrossTabInfo | null;
 }
 
+/** State samples and event names supported by recording filters. Chat and dialogue exclude text. */
+type RecordingCapture =
+    | "position" | "combat" | "vitals" | "inventory" | "equipment" | "nearby_npcs"
+    | "baseline" | "chat" | "menu_action" | "varbit" | "game_state" | "container" | "ge_offer"
+    | "npc_spawn" | "npc_despawn" | "player_spawn" | "player_despawn" | "object_spawn" | "object_despawn"
+    | "target" | "animation" | "hitsplat" | "spot_animation" | "projectile_spawn" | "projectile_despawn"
+    | "projectile_moved" | "graphics_spawn" | "graphics_despawn" | "sound" | "varp" | "player_moved"
+    | "npc_moved" | "interface_open" | "interface_close" | "dialogue" | "dialogue_choice";
+
+/** Manual keeps recent activity in the tab until the customer sends a report. */
+type RecordingMode = "off" | "manual" | "auto";
+
+/** Requested defaults for one plugin. Customer choices always take priority. */
+type RecordingPreferences = ({
+    /** Defaults to off. Use this in place of the legacy automatic option. */
+    defaultMode?: RecordingMode;
+    automatic?: never;
+} | {
+    /** Legacy shorthand for off (false) or auto (true). */
+    automatic?: boolean;
+    defaultMode?: never;
+}) & {
+    /** Whole seconds from 10 through 120. Default 120. */
+    historySeconds?: number;
+    /** False turns off all game data, regardless of capture. Default true. */
+    includeGameEvents?: boolean;
+    /** Game ticks to retain after a trigger, 0 through 8. Default 0. */
+    tailTicks?: number;
+    /** Game state sampling interval, 1 through 20 ticks. Default 1. */
+    sampleEveryTicks?: number;
+    /** Ignore up to 64 unique varbit IDs from 0 through 65535. Takes priority over varbitIds. */
+    ignoreVarbits?: readonly number[];
+    /** Select only these samples and events. Omit for all, pass [] for plugin signals only. */
+    capture?: readonly RecordingCapture[];
+    /** Limit varbit events to up to 64 IDs from 0 to 65535. Omit or pass [] for all. */
+    varbitIds?: readonly number[];
+    /** Limit whole-varp events to up to 64 IDs from 0 to 65535. Omit or pass [] for all. */
+    varpIds?: readonly number[];
+    /** Limit container deltas to up to 64 IDs. Independent of inventory and equipment samples. */
+    containerIds?: readonly number[];
+};
+
+/** One to 24 scalar fields, up to 2048 JSON bytes. Same key and value limits as set(). */
+type RecordingFields = Readonly<Record<string, string | number | boolean>>;
+
+/** Signals for one enabled plugin. Titan controls capture and sharing.
+ * A true result means acceptance only. Use non-personal, printable ASCII text up to 160 bytes. */
+interface PluginRecordings {
+    /** Call before available(). Acknowledging preferences does not mean recording is active. */
+    configure(options?: RecordingPreferences): boolean;
+    available(): boolean;
+    /** Whether the host can queue an automatic report right now. */
+    canReport(): boolean;
+    startRun(name: string): boolean;
+    log(message: string): boolean;
+    checkpoint(label: string): boolean;
+    /** Call every tick. A counter (0–2147483647) unchanged for 2–2000 ticks triggers one failure
+     * until the label or counter changes. Each plugin has one watch. */
+    watchProgress(label: string, value: number, stallTicks: number): boolean;
+    snapshot(label: string, fields: RecordingFields): boolean;
+    decision(label: string, fields: RecordingFields): boolean;
+    action(label: string, fields: RecordingFields): boolean;
+    outcome(label: string, fields: RecordingFields): boolean;
+    /** Keys start with an ASCII letter, followed by up to 47 letters, digits, dots, underscores or hyphens. */
+    set(key: string, value: string | number | boolean): boolean;
+    failure(reason: string): boolean;
+    reportProblem(reason: string): boolean;
+    endRun(outcome: string): boolean;
+    /** Clear this run's history. Queued uploads are unaffected. */
+    discardRun(): boolean;
+}
+
 /** One preview pill, as `titan.previewPills.set` shows it. SDK 142+. */
 interface PreviewPill {
     /** Drawn first. May be empty or omitted when `countdownMs` is set. */
@@ -3822,6 +3894,9 @@ interface PanelElement {
 
     /** Values shared by every tab launched by the same controller. SDK 141+. */
     const crossTab: CrossTabFacade;
+
+    /** Use the exact registered plugin object. */
+    function recordings(plugin: Plugin | ObjectPluginDefinition): PluginRecordings;
 
     /** Short labels over this tab's thumbnail on the Home grid. SDK 142+. */
     const previewPills: PreviewPillsFacade;

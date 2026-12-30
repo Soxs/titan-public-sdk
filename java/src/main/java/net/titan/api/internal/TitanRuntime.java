@@ -20,6 +20,13 @@ import java.util.Optional;
 import java.util.OptionalLong;
 
 public final class TitanRuntime {
+    private static volatile RecordingBackend recordingBackend;
+    public static RecordingBackend getRecordingBackend() { return recordingBackend; }
+    public static void setRecordingBackend(RecordingBackend backend) { recordingBackend = backend; }
+    public static void clearRecordingBackend(RecordingBackend backend) {
+        if (recordingBackend == backend) recordingBackend = null;
+    }
+
     private static volatile AuthorizationBackend authorizationBackend;
     public static AuthorizationBackend getAuthorizationBackend() {
         return authorizationBackend;

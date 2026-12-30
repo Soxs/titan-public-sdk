@@ -9,6 +9,50 @@ To give Codex or Claude Code commands specific to your plugin, implement
 show how to publish progress, accept a start request and stop safely.
 Hot reload works without this callback.
 
+For [cloud problem reports](../docs/cloud_recordings_sdk.md) with Java SDK
+0.2.32 or later, import `net.titan.api.recordings.Recordings` and call
+`Recordings.forPlugin(this).configure(true, 60, true)` once in `onEnable`.
+This requests one minute of history with game events. Titan handles the
+customer notice and opt-out. After detecting a problem, call
+`Recordings.forPlugin(this).failure("bank_no_progress")` with a fixed reason.
+
+Java SDK 0.2.33 adds structured events and sampling controls. For example,
+this setup keeps two ticks after a problem, samples game state every third
+tick and ignores varbits 12391 and 12392.
+
+```java
+Recordings run = Recordings.forPlugin(this);
+run.configure(true, 60, true, 2, 3, 12391, 12392);
+```
+
+When the plugin decides to restock, it can record the reason with
+`run.decision("restock", java.util.Map.of("freeSlots", freeSlots))`.
+Use short labels and values that contain no personal data. `canReport()`
+checks whether Titan can queue an automatic report at that moment.
+
+Java SDK 0.2.34 lets you choose a default reporting mode and the evidence
+you need. This restocking plugin requests a minute of inventory snapshots,
+menu actions and changes to inventory and bank slots.
+
+```java
+Recordings.forPlugin(this).configure(new Recordings.Preferences(Recordings.Mode.MANUAL, 60, true)
+    .withCapture("inventory", "menu_action", "container")
+    .withContainerIds(93, 95));
+```
+
+With `MANUAL`, Titan shows a notice before keeping recent activity in the
+tab. Even a failure stays local until the customer clicks **Send report**.
+`AUTO` requests automatic uploads on problems. `OFF` leaves recording off
+by default. The older boolean calls still map `true` to `AUTO` and `false`
+to `OFF`. Customer choices take precedence over these defaults.
+
+Choose from `Recordings.Preferences.CAPTURE_TYPES`. Omit `withCapture` for
+the usual set, or pass `withCapture()` for plugin signals alone. Use
+`withVarbitIds`, `withVarpIds` and `withContainerIds` to filter their
+respective events. An empty ID list allows all IDs for that event.
+Ignored varbits stay excluded. Setting `includeGameEvents` to false
+disables all automatic game data, regardless of your selections.
+
 Plugins can subscribe on the game thread to these observations in
 `net.titan.api.events`. `WorldChanged` fires after each completed world
 selection. `CanvasSizeChanged.width()` and `height()` give the physical

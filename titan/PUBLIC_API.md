@@ -504,7 +504,12 @@ means source world coordinates are verified; absent mapping must not be
 interpreted as world tile (0,0). Entity orientation uses 2048 units per turn.
 Effects contain copied projectile/graphics-object positions in root scene units
 with Y up. They expose no native pointers. World flags mark a valid root origin
-(1), valid player focus (2), and an instanced root (4). World-data queries reject
+(1), valid player focus (2), and an instanced root (4). The optional flag 8
+confirms a single untransformed 104 by 104 root with four levels, a matching
+scene, in-bounds focus and complete unrotated identity mappings. Its absence
+means unknown coverage. Do not infer coverage from flag 4 being clear.
+This describes the captured grid and does not authorize interaction with
+anything outside it. The record layout is unchanged. World-data queries reject
 different frame/context IDs and calls outside the active renderer lease.
 Depth bias uses native signed units: +1 subtracts five from camera-space Z
 before projection, including the projection's W calculation. Texture
@@ -3018,6 +3023,31 @@ access to them is not required to use this SDK.
 | Combat automation | `plugins/auto_fighter/` | `titan::queries::npcs().nameContains`, `nearestTo`, `interact`, instance-based Break Handler safe-pause/resume participation |
 
 ---
+
+## Cloud recording signals
+
+Use `titan::recordings(*this)` from `<titan/recordings.h>`, Java's
+`net.titan.api.recordings.Recordings.forPlugin(this)`, or JavaScript's
+`titan.recordings(this)` to annotate runs. Call `configure` on enable before
+checking `available()`. Choose Off (the SDK default), Manual or Auto.
+Manual buffers recent activity locally until the customer selects **Send report**.
+Use `.defaultMode = titan::RecordingMode::Manual` last in C++, pass
+`Recordings.Mode.MANUAL` first to Java's `Recordings.Preferences` constructor,
+or set `defaultMode: "manual"` in JavaScript. Existing boolean calls keep
+their Off and Auto behavior. Choose 10–120 seconds of history and select samples and
+events with `capture`. Omit it for all supported groups or pass an empty list
+for plugin signals only. Narrow event IDs with `varbitIds`, `varpIds` and
+`containerIds`. A customer opt-out takes priority.
+
+Use `snapshot`, `decision`, `action` and `outcome` to capture what the plugin
+observed, chose, tried and verified. Each accepts a short label and 1–24
+scalar fields. For example, `run.decision("restock", {{"freeSlots", 2}})`
+records why a C++ plugin plans to bank. Call `watchProgress(label, value, stallTicks)`
+on each game tick to flag a stalled counter once until the label or value
+changes. Each plugin has one watch. The optional `titan.cloud-recordings.v1`
+service accepts signals from the active plugin instance. The host controls
+consent and delivery. See the
+[method list, limits and examples](../docs/cloud_recordings_sdk.md).
 
 ## Diagnostic captures (native SDK 161)
 

@@ -2,6 +2,10 @@
 
 Public C++, Java, and JavaScript/TypeScript SDK for TitanClient plugins.
 
+The [cloud recording guide](docs/cloud_recordings_sdk.md) shows how to
+annotate a failed run, request automatic problem reports and review a
+customer's shared run through Site MCP. It includes examples for all three SDKs.
+
 The [Swing and Java2D guide](docs/java_swing_and_graphics.md) includes a Java
 plugin with a real sidebar button and an Alt-draggable HUD.
 
