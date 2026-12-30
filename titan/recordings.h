@@ -33,6 +33,7 @@ struct RecordingPreferences {
     };
 
     bool automatic = false; // Legacy shorthand for Off or Auto.
+    /// Rolling history in seconds. Zero disables age expiry. Event and byte budgets still apply.
     int historySeconds = 120;
     bool includeGameEvents = true;
     int tailTicks = 0;
@@ -73,7 +74,7 @@ public:
     /// Call on enable, before checking available(). A true return only
     /// acknowledges the preferences. Check available() for actual capture.
     bool configure(const RecordingPreferences& preferences = {}) const {
-        if (preferences.historySeconds < 10 || preferences.historySeconds > 120 ||
+        if (preferences.historySeconds < 0 ||
             preferences.tailTicks < 0 || preferences.tailTicks > 8 ||
             preferences.sampleEveryTicks < 1 || preferences.sampleEveryTicks > 20) return false;
         const auto mode = preferences.defaultMode.value_or(

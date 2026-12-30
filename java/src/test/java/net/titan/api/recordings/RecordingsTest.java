@@ -172,8 +172,8 @@ class RecordingsTest {
             assertTrue(recorder.configure(true, 10, false));
             assertFalse(recorder.available());
             assertFalse(recorder.configure(null));
-            assertFalse(recorder.configure(true, 9, true));
-            assertFalse(recorder.configure(false, 121, true));
+            assertFalse(recorder.configure(true, -1, true));
+            assertFalse(recorder.configure(false, Integer.MIN_VALUE, true));
             assertEquals(2, values.size());
             Recordings.Preferences defaults = (Recordings.Preferences) values.get(0);
             assertFalse(defaults.automatic);
@@ -183,6 +183,11 @@ class RecordingsTest {
             assertTrue(supplied.automatic);
             assertFalse(supplied.includeGameEvents);
             assertEquals(10, supplied.historySeconds);
+            for (int seconds : new int[] {0, 1, 9, 121, 3600, Integer.MAX_VALUE}) {
+                assertTrue(recorder.configure(true, seconds, true));
+                Recordings.Preferences actual = (Recordings.Preferences) values.get(values.size() - 1);
+                assertEquals(seconds, actual.historySeconds);
+            }
         } finally {
             TitanRuntime.clearRecordingBackend(off);
         }

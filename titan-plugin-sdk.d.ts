@@ -3085,7 +3085,8 @@ type RecordingPreferences = ({
     automatic?: boolean;
     defaultMode?: never;
 }) & {
-    /** Whole seconds from 10 through 120. Default 120. */
+    /** Rolling history in whole seconds (0–2147483647). Default 120.
+     * Zero disables age expiry. Event and byte budgets still apply. */
     historySeconds?: number;
     /** False turns off all game data, regardless of capture. Default true. */
     includeGameEvents?: boolean;

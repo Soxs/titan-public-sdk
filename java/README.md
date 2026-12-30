@@ -30,6 +30,12 @@ When the plugin decides to restock, it can record the reason with
 Use short labels and values that contain no personal data. `canReport()`
 checks whether Titan can queue an automatic report at that moment.
 
+With Java SDK 0.2.35 and an updated client, pass zero for a rolling history with
+no time cutoff, or any positive number of seconds. For example,
+`Recordings.forPlugin(this).configure(new Recordings.Preferences(Recordings.Mode.MANUAL, 0, true))`
+keeps recent events within the buffer's event and byte budgets. Check the return
+value of `configure()` when supporting older clients.
+
 Java SDK 0.2.34 lets you choose a default reporting mode and the evidence
 you need. This restocking plugin requests a minute of inventory snapshots,
 menu actions and changes to inventory and bank slots.

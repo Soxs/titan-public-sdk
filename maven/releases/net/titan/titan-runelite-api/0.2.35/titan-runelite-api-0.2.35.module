@@ -1,0 +1,89 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.titan",
+    "module": "titan-runelite-api",
+    "version": "0.2.35",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "titan-runelite-api-0.2.35.jar",
+          "url": "titan-runelite-api-0.2.35.jar",
+          "size": 5460807,
+          "sha512": "f1353d26f03c822fef1aa01994a6652bca86fa91029d7a2b2388d89feacfb06b9450ec5c754d2d36d98c8cda7c23a72043e148e2ccdb4540a964c280f6d5ebf7",
+          "sha256": "37991d66a1cb8bbff1a43b77f5a7d4337bcdbdad40bcb7059b1dc8c061d1f49a",
+          "sha1": "9591c63efddb8f95432bac3edf7ab7d45bd1f733",
+          "md5": "154e54bf51e0c0e94ca4bd6db299170d"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api",
+          "version": {
+            "requires": "1.7.25"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "titan-runelite-api-0.2.35.jar",
+          "url": "titan-runelite-api-0.2.35.jar",
+          "size": 5460807,
+          "sha512": "f1353d26f03c822fef1aa01994a6652bca86fa91029d7a2b2388d89feacfb06b9450ec5c754d2d36d98c8cda7c23a72043e148e2ccdb4540a964c280f6d5ebf7",
+          "sha256": "37991d66a1cb8bbff1a43b77f5a7d4337bcdbdad40bcb7059b1dc8c061d1f49a",
+          "sha1": "9591c63efddb8f95432bac3edf7ab7d45bd1f733",
+          "md5": "154e54bf51e0c0e94ca4bd6db299170d"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "titan-runelite-api-0.2.35-sources.jar",
+          "url": "titan-runelite-api-0.2.35-sources.jar",
+          "size": 3311855,
+          "sha512": "6838a3931c1126bcd80782444c5b613d989d0c4c9bc7938433c22a23a96781c9a95a1a1cffc560027aeaf4389bfc8f66d2c89c7b1314e0cb73f2ad3bdbe98bd9",
+          "sha256": "89326d388da2e9c21d2638dfc86f65459bdfef9384f9d8ce9cf43e191479f3e2",
+          "sha1": "fb3e1e1e595e676b1e917d28a92e030b1e81cf8d",
+          "md5": "ec6e523d57871bc03d279a21addcf601"
+        }
+      ]
+    }
+  ]
+}

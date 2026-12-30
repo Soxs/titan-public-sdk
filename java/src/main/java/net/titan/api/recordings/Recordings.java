@@ -42,6 +42,7 @@ public final class Recordings {
         public final Mode defaultMode;
         /** Legacy flag, true only for Mode.AUTO. */
         public final boolean automatic;
+        /** Rolling history in seconds. Zero disables age expiry. Event and byte budgets still apply. */
         public final int historySeconds;
         public final boolean includeGameEvents;
         public final int tailTicks;
@@ -142,7 +143,7 @@ public final class Recordings {
         }
 
         public boolean valid() {
-            return defaultMode != null && validFilters && historySeconds >= 10 && historySeconds <= 120 &&
+            return defaultMode != null && validFilters && historySeconds >= 0 &&
                 tailTicks >= 0 && tailTicks <= 8 && sampleEveryTicks >= 1 && sampleEveryTicks <= 20;
         }
     }

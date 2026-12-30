@@ -30,7 +30,11 @@ Open **Recordings** next to **Events** in the bottom panel. Choose an enabled pl
 
 ## What Titan captures
 
-Titan keeps a rolling history for at most four plugins per tab. Each report covers up to two minutes, 4,096 events and a bounded byte budget. A plugin sees only its own diagnostic signals. High volume can shorten the window. Titan protects space for recent plugin signals and sampled state, keeps the original sequence numbers and marks gaps as incomplete. A manual report has a 15-second cooldown. Automatic reports have a ten-minute cooldown.
+Titan keeps a separate rolling history for up to four plugins per tab. The website generator selects **No time limit** (`historySeconds = 0`) for new setups. Existing SDK calls that omit the duration keep the 120-second default. You can also set any positive whole number of seconds. Durations outside 10–120 seconds require an updated client and SDK (Java API 0.2.35 or newer).
+
+A v2 report fits up to 16,384 rows including capture settings, within a 4 MiB budget. When space runs out, older entries roll off. Filter noisy events and sample less often to cover longer runs. Titan protects space for recent plugin signals and sampled state, keeps the original sequence numbers and marks gaps as incomplete.
+
+Manual and automatic reports have no fixed wait after a successful send. Only one report can be pending per plugin session, including follow-up ticks and retries. Trigger once per problem to avoid duplicate uploads. The server still enforces upload and storage limits.
 
 Sharing needs an enabled website intake, customer access and a Marketplace listing whose slug matches the plugin ID. Titan negotiates the format with the website. Older destinations retain the original 2,048-event format. The extended methods marked **v2** return `false` until the destination supports them. Check the result if you depend on a signal and keep your plugin usable with reporting off.
 
@@ -53,7 +57,7 @@ Get the recorder after Titan registers your plugin. Use it while the plugin is e
 | `failure(reason)` | Mark an observed failure with a brief reason. |
 | `reportProblem(reason)` | Flag a problem for the host to handle under the user's settings. |
 | `endRun(outcome)` | Finish the job with its observed result. |
-| `canReport()` | Check if automatic reporting is armed, idle and out of cooldown. This does not reserve an upload. |
+| `canReport()` | Check if the host can queue an automatic report now. This does not reserve an upload. |
 | `discardRun()` | Clear local history and the progress watch. A pending follow-up prevents discarding. An accepted report cannot be recalled this way. |
 | `checkpoint(label)` | **v2** Mark a phase change, for example entering the bank. |
 | `snapshot(label, fields)` | **v2** Capture the objective, requirements, attempt count or a few simulation inputs. |
@@ -66,24 +70,24 @@ Pass 1–24 unique fields per structured event, with at most 2,048 bytes of enco
 
 One progress watch runs per plugin. Use an integer from 0 to 2,147,483,647 that changes on real progress. After 2–2,000 consecutive ticks without a change, Titan records the elapsed ticks and a failure with the supplied label. Duplicate calls in one tick add no time. A gap restarts the observation period. Call `startRun` once per attempt, never every tick.
 
-If automatic reporting is busy or cooling down when a stall begins, Titan marks it locally. Keep calling `watchProgress` each tick. When reporting becomes available, Titan sends the current evidence only if the stall persists. A reported stall stays quiet until the value or label changes, or the run resets.
+If automatic reporting is busy when a stall begins, Titan marks it locally. Keep calling `watchProgress` each tick. When reporting becomes available, Titan sends the current evidence only if the stall persists. A reported stall stays quiet until the value or label changes, or the run resets.
 
 ## Set the default mode
 
 Call `configure` once in `onEnable` for each new plugin instance. Do this even when `available()` is false. Titan can accept the request while recording is off. Check `available()` afterwards to see whether Titan is recording. A customer's opt-out always wins, including when the plugin asks again.
 
-To keep one minute of local history for a customer to share, use the call for your SDK.
+These examples request Manual mode with no time cutoff. For a 30-minute window, replace `0` with `1800`. Use an updated SDK and client for windows outside the old 10–120 second range and check the return value of `configure()`.
 
 ```cpp
-titan::recordings(*this).configure({.historySeconds = 60, .defaultMode = titan::RecordingMode::Manual});
+titan::recordings(*this).configure({.historySeconds = 0, .defaultMode = titan::RecordingMode::Manual});
 ```
 
 ```java
-Recordings.forPlugin(this).configure(new Recordings.Preferences(Recordings.Mode.MANUAL, 60, true));
+Recordings.forPlugin(this).configure(new Recordings.Preferences(Recordings.Mode.MANUAL, 0, true));
 ```
 
 ```js
-titan.recordings?.(this)?.configure?.({defaultMode: "manual", historySeconds: 60});
+titan.recordings?.(this)?.configure?.({defaultMode: "manual", historySeconds: 0});
 ```
 
 In Manual, `available()` becomes true once capture starts. `canReport()` stays false because the plugin cannot upload. Keep emitting signals, including failures and stalled progress. Only the customer can send that history. Use a matching controller, game client and SDK for Manual. Older clients may reject the configuration.
@@ -92,7 +96,7 @@ In Manual, `available()` becomes true once capture starts. `canReport()` stays f
 | --- | --- | --- |
 | `defaultMode` | Off | C++ uses `titan::RecordingMode::Off`, `Manual` or `Auto` as the last designated field. Java uses `Recordings.Mode.OFF`, `MANUAL` or `AUTO` as the first constructor argument. JavaScript accepts `"off"`, `"manual"` or `"auto"`. |
 | `automatic` | `false` | Existing boolean calls still work. False means Off and true means Auto. Use either this shorthand or the explicit mode. |
-| `historySeconds` | `120` | Rolling window in whole seconds, from 10 through 120 inclusive. The event limit still applies. |
+| `historySeconds` | `120` | `0` removes the time cutoff. Any positive whole number of seconds up to 2,147,483,647 sets a time window. The row and byte budgets always apply. |
 | `includeGameEvents` | `true` | Set to `false` to keep plugin signals only. |
 | `capture` | all supported groups | Pick state samples and event types by name. An empty list keeps only plugin signals. |
 | `varbitIds`, `varpIds`, `containerIds` | all IDs | Limit the corresponding event to selected IDs. Each list accepts up to 64 unique integers from 0 to 65,535. An empty list allows every ID. |
