@@ -3901,6 +3901,94 @@ interface PanelElement {
 
     /** Short labels over this tab's thumbnail on the Home grid. SDK 142+. */
     const previewPills: PreviewPillsFacade;
+    /** A passive aim accepts the same nine target types as previews and assists. */
+    type MousePassiveTarget = MousePreviewTarget;
+    /** Preferred frequency while the user's Between actions setting is Auto. Defaults to "normal". */
+    type MousePassiveFrequency = "low" | "normal" | "high";
+    /**
+     * Optional passive mouse support. Pass the exact registered plugin object.
+     * With Moves on, Auto follows the frequency requested for this wait.
+     * The user's Off, Low, Normal or High setting overrides the request.
+     * By default, all requesting plugins can move and aim. Titan saves both
+     * defaults and per-plugin blocks.
+     */
+    const passiveMouse: {
+        /**
+         * Renew once per game tick while a running activity waits. The optional reason is
+         * visible to the user (one line, up to 80 UTF-8 bytes). Duration is an integer
+         * from 1 to 10,000 ms, default 1,800. True only confirms registration.
+         */
+        request(plugin: Plugin | ObjectPluginDefinition, reason?: string, durationMs?: number,
+                frequency?: MousePassiveFrequency): boolean;
+        /**
+         * Pass a typed target to request aimed movement between actions. Arrival
+         * is never guaranteed. An unavailable target skips the opportunity. If
+         * targeting is off by default, individual targeting approvals last until
+         * sign-out. Movement stays untargeted if the plugin cannot aim or you
+         * renew without a target.
+         */
+        request(plugin: Plugin | ObjectPluginDefinition, target: MousePassiveTarget,
+                reason?: string, durationMs?: number, frequency?: MousePassiveFrequency): boolean;
+        /** Cancel when the wait ends or the activity stops. Safe to repeat. */
+        cancel(plugin: Plugin | ObjectPluginDefinition): boolean;
+    };
+    /** Pixel coordinates in the game canvas. Scene and world units require a projection first. */
+    interface MousePreviewCanvasPoint extends ScreenPoint {
+        readonly z?: never;
+        readonly plane?: never;
+        readonly worldViewId?: never;
+        readonly worldX?: never;
+        readonly worldY?: never;
+        readonly sceneX?: never;
+        readonly sceneY?: never;
+        readonly getX?: never;
+        readonly getY?: never;
+    }
+    /** Rectangle in game canvas pixels from the top left. Both dimensions must be positive. */
+    interface MousePreviewRect extends MousePreviewCanvasPoint {
+        width: number;
+        height: number;
+    }
+    /** Use an original inventory Item from queries.inventory() or utils.inventory for a backpack slot. */
+    type MousePreviewTarget = Npc | Player | TileObject | SceneTileObject | GroundItem | Item | WidgetState |
+        WorldPoint | MousePreviewCanvasPoint | MousePreviewRect;
+    type MousePreviewStatus = "unavailable" | "pending" | "opened" | "dismissed" | "expired" | "canceled";
+    /** Optional controller previews. Pass the exact registered plugin instance. */
+    const mousePreview: {
+        /**
+         * Offer a frozen target for the user to inspect. No cursor movement or game action.
+         * A new offer replaces this plugin's previous preview. Returns a positive ticket or
+         * zero if unavailable. The reason is a single line of up to 80 UTF-8 bytes.
+         * Duration is an integer from 1,000 to 120,000 ms and defaults to 30,000.
+         */
+        submit(plugin: Plugin | ObjectPluginDefinition, target: MousePreviewTarget,
+               reason?: string, durationMs?: number): number;
+        /** Unknown, replaced or other plugins' tickets return "unavailable". */
+        status(plugin: Plugin | ObjectPluginDefinition, ticket: number): MousePreviewStatus;
+        /** Withdraw this plugin's offer. Returns false if the preview is no longer open or pending. */
+        cancel(plugin: Plugin | ObjectPluginDefinition, ticket: number): boolean;
+    };
+    /** Canvas rectangle in pixels. Both dimensions must be positive. */
+    type MouseAssistRect = MousePreviewRect;
+    /** Accepts preview targets with up to 12 live widget child slots. Use SDK Items for backpack slots. */
+    type MouseAssistTarget = MousePreviewTarget;
+    type MouseAssistStatus = "unavailable" | "offered" | "moving" | "completed" |
+        "interrupted" | "expired" | "canceled" | "dismissed";
+    /** User-initiated pointer assistance. Check for titan.mouseAssist on clients older than SDK 203. */
+    const mouseAssist: {
+        /**
+         * Offer one destination. Only the user can start the move in their game window.
+         * An offer never clicks. Pass the registered plugin object and an optional single-line
+         * reason up to 80 UTF-8 bytes. The offer lifetime is 1,000 to 120,000 ms (default 30,000).
+         * Returns a positive ticket or zero if the offer was rejected or unavailable.
+         */
+        offer(plugin: Plugin | ObjectPluginDefinition, target: MouseAssistTarget,
+              reason?: string, durationMs?: number): number;
+        /** Query an assist ticket owned by this plugin instance. */
+        status(plugin: Plugin | ObjectPluginDefinition, ticket: number): MouseAssistStatus;
+        /** Withdraw this plugin's offer. Returns false if the ticket is no longer active. */
+        cancel(plugin: Plugin | ObjectPluginDefinition, ticket: number): boolean;
+    };
     const htmlPanels: HtmlPanelsFacade;
     /** Renderer-independent, owner-bound requests for native and HTML panels. */
     const sidePanels: {

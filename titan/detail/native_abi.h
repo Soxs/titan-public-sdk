@@ -155,6 +155,7 @@ inline constexpr uint64_t kHostWindowFocusId = 0x100C;
 inline constexpr uint64_t kHostInfoBoxesId = 0x100D;
 inline constexpr uint64_t kHostWidgetListenersId = 0x100E;
 inline constexpr uint64_t kHostCacheFilesId = 0x100F;
+inline constexpr uint64_t kHostRandomDatId = 0x1010;
 inline constexpr uint64_t kPluginCoreId = 0x2001;
 inline constexpr uint64_t kPluginUiId = 0x2002;
 inline constexpr uint64_t kPluginEventsId = 0x2003;
@@ -165,6 +166,16 @@ inline constexpr uint64_t kPluginManagedLifecycleId = 0x2007;
 inline constexpr uint64_t kPluginAutomationId = 0x2008;
 
 // New optional v1 tables. Existing tables and payload layouts remain frozen.
+struct HostRandomDatV1 {
+    InterfaceHeader header{sizeof(HostRandomDatV1), 1};
+    titan::random_dat::BeginFn begin = nullptr;
+    titan::random_dat::PollFn poll = nullptr;
+    titan::random_dat::CancelFn cancel = nullptr;
+};
+static_assert(std::is_standard_layout_v<HostRandomDatV1>);
+static_assert(sizeof(HostRandomDatV1) == 32 && offsetof(HostRandomDatV1, begin) == 8
+    && offsetof(HostRandomDatV1, poll) == 16 && offsetof(HostRandomDatV1, cancel) == 24);
+
 struct HostWidgetListenersV1 {
     InterfaceHeader header{sizeof(HostWidgetListenersV1), 1};
     decltype(HostApi::copyWidgetInventoryListener) copyInventoryListener = nullptr;
@@ -1563,6 +1574,7 @@ public:
     HostInfoBoxesV1 infoBoxes{};
     HostWidgetListenersV1 widgetListeners{};
     HostCacheFilesV1 cacheFiles{};
+    HostRandomDatV1 randomDat{};
 
     explicit HostInterfaceSet(const HostApi& api,
                               const void* extensionContext = nullptr,
@@ -1608,6 +1620,9 @@ public:
         uiAssets.copyFontData = api.copyFontData;
         cacheFiles.copyFile = api.copyCacheFile;
         cacheFiles.copyFileIds = api.copyCacheFileIds;
+        randomDat.begin = api.randomDatBegin;
+        randomDat.poll = api.randomDatPoll;
+        randomDat.cancel = api.randomDatCancel;
         windowFocus.frameFocus = api.frameFocus;
         infoBoxes.setIcon = api.infoBoxSetIconOwned;
         widgetListeners.copyInventoryListener = api.copyWidgetInventoryListener;
@@ -1660,6 +1675,9 @@ private:
                     ? &self.uiAssets.header : nullptr;
             case kHostCacheFilesId:
                 return self.cacheFiles.copyFile && self.cacheFiles.copyFileIds ? &self.cacheFiles.header : nullptr;
+            case kHostRandomDatId:
+                return self.randomDat.begin && self.randomDat.poll && self.randomDat.cancel
+                    ? &self.randomDat.header : nullptr;
             default: break;
             }
         }
@@ -1826,6 +1844,19 @@ inline bool importHostApi(const InterfaceProviderV1* provider, HostApi& out) {
         const auto* table = queryInterface(provider, kHostCacheFilesId);
         out.copyCacheFile = readMember<decltype(out.copyCacheFile)>(table, offsetof(HostCacheFilesV1, copyFile));
         out.copyCacheFileIds = readMember<decltype(out.copyCacheFileIds)>(table, offsetof(HostCacheFilesV1, copyFileIds));
+    }
+    {
+        const auto* table = queryInterface(provider, kHostRandomDatId);
+        out.randomDatBegin = readMember<decltype(out.randomDatBegin)>(table, offsetof(HostRandomDatV1, begin));
+        out.randomDatPoll = readMember<decltype(out.randomDatPoll)>(table, offsetof(HostRandomDatV1, poll));
+        out.randomDatCancel = readMember<decltype(out.randomDatCancel)>(table, offsetof(HostRandomDatV1, cancel));
+        // A selection can queue work. Never expose begin without the operations
+        // required to observe completion and cancel abandoned queued work.
+        if (!out.randomDatBegin || !out.randomDatPoll || !out.randomDatCancel) {
+            out.randomDatBegin = nullptr;
+            out.randomDatPoll = nullptr;
+            out.randomDatCancel = nullptr;
+        }
     }
     {
         const auto* table = queryInterface(provider, kHostWindowFocusId);

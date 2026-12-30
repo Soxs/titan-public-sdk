@@ -544,6 +544,126 @@ public interface Client {
     default boolean watchScripts(net.titan.api.plugins.Plugin plugin, int[] before, int[] after) {
         return false;
     }
+    /**
+     * Signal a short wait in a running activity. Renew once per game tick while waiting.
+     * The optional reason is visible to the user (one line, up to 80 UTF-8 bytes).
+     * Duration is 1 to 10,000 ms. True only confirms registration. With Moves on,
+     * the default Auto setting uses Normal for requests without a preference.
+     * Returns false on hosts without this optional service.
+     */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, String reason, int durationMs) {
+        return false;
+    }
+    /**
+     * Request a wait with a preferred frequency. Repeat the preference on each
+     * renewal. Explicit user settings take priority. Older hosts use their
+     * existing frequency. A null preference is invalid.
+     */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, String reason, int durationMs,
+                                        PassiveMouseFrequency frequency) {
+        return frequency != null && requestPassiveMouse(plugin, reason, durationMs);
+    }
+    /**
+     * Signal a short wait in a running activity and ask for automatic passive movement
+     * towards a typed target. Targeting is on by default for plugins allowed to move.
+     * If the user disables that default, individual targeting approvals last until
+     * sign-out. Movement stays untargeted if the plugin cannot aim or you renew
+     * without a target. Arrival is never guaranteed. An unavailable target skips
+     * the opportunity.
+     * Duration is 1 to 10,000 ms. Returns false on hosts without the optional target service.
+     */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target,
+                                        String reason, int durationMs) {
+        return false;
+    }
+    /**
+     * Request an aimed wait with a preferred frequency. Pass a current target
+     * and the preference on each renewal. Explicit user settings take priority.
+     * Older hosts use their existing frequency. A null target or preference is invalid.
+     */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target,
+                                        String reason, int durationMs, PassiveMouseFrequency frequency) {
+        return target != null && frequency != null && requestPassiveMouse(plugin, target, reason, durationMs);
+    }
+    /** Request an aimed wait for 1,800 ms. */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target,
+                                        String reason) {
+        return requestPassiveMouse(plugin, target, reason, 1800);
+    }
+    /** Request an aimed wait for 1,800 ms without a reason. */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target) {
+        return requestPassiveMouse(plugin, target, "");
+    }
+    /** Request a wait for 1,800 ms. */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin, String reason) {
+        return requestPassiveMouse(plugin, reason, 1800);
+    }
+    /** Request a wait for 1,800 ms without a reason. */
+    default boolean requestPassiveMouse(net.titan.api.plugins.Plugin plugin) {
+        return requestPassiveMouse(plugin, "");
+    }
+    /** Cancel when the wait ends or the activity stops. Safe to repeat. */
+    default boolean cancelPassiveMouse(net.titan.api.plugins.Plugin plugin) { return false; }
+
+    /**
+     * Offer a frozen illustration for the user to open. A preview never moves the
+     * cursor, changes hover or performs a game action. Pass your enabled plugin
+     * instance and an SDK target. A new ticket replaces this plugin's previous one.
+     * Use a single line of at most 80 UTF-8 bytes for the reason, without names or
+     * personal information. Duration is 1,000 to 120,000 ms.
+     * @return a positive ticket for this plugin instance, or zero if unavailable or rejected
+     */
+    default int previewMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target,
+                             String reason, int durationMs) {
+        return 0;
+    }
+    /** Offer a preview for 30 seconds. */
+    default int previewMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target, String reason) {
+        return previewMouse(plugin, target, reason, 30_000);
+    }
+    /** Offer a preview for 30 seconds without a reason. */
+    default int previewMouse(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target) {
+        return previewMouse(plugin, target, "");
+    }
+    /** Look up a ticket belonging to this plugin instance. */
+    default MousePreviewStatus mousePreviewStatus(net.titan.api.plugins.Plugin plugin, int ticket) {
+        return MousePreviewStatus.UNAVAILABLE;
+    }
+    /** Withdraw this plugin instance's preview. Returns false if it cannot be canceled. */
+    default boolean cancelMousePreview(net.titan.api.plugins.Plugin plugin, int ticket) { return false; }
+
+    /**
+     * Offer one destination in Pointer assist. Only a local user click on
+     * "Move once" in the active game window starts a move. The pointer stays
+     * inside the game and never clicks the destination. Preview and passive movement
+     * permissions do not activate an assist. Each successful offer replaces this
+     * plugin instance's previous one and requires a fresh user gesture.
+     * @param plugin the enabled plugin instance
+     * @param target the destination, copied at submission time. Widget paths allow up to 12 child slots.
+     * @param reason optional description that fits on one line
+     * of up to 80 UTF-8 bytes. Avoid names and personal information.
+     * @param durationMs lifetime of the offer in milliseconds, from 1,000 to 120,000
+     * @return a positive assist ticket owned by this plugin instance, or zero if rejected or unsupported
+     */
+    default int offerMouseAssist(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target,
+                                 String reason, int durationMs) {
+        return 0;
+    }
+    /** Offer a destination for 30 seconds. */
+    default int offerMouseAssist(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target, String reason) {
+        return offerMouseAssist(plugin, target, reason, 30_000);
+    }
+    /** Offer a destination for 30 seconds without a reason. */
+    default int offerMouseAssist(net.titan.api.plugins.Plugin plugin, MousePreviewTarget target) {
+        return offerMouseAssist(plugin, target, "");
+    }
+    /** Query an assist ticket from this plugin instance. This never initiates movement. */
+    default MouseAssistStatus mouseAssistStatus(net.titan.api.plugins.Plugin plugin, int ticket) {
+        return MouseAssistStatus.UNAVAILABLE;
+    }
+    /** Withdraw an assist. Returns false if this instance cannot cancel the ticket. */
+    default boolean cancelMouseAssist(net.titan.api.plugins.Plugin plugin, int ticket) { return false; }
+
     /** Synchronously refresh local chat on the game thread. Returns false when unavailable. */
     default boolean refreshChat() { return false; }
     boolean sendKeyboardString(String text);

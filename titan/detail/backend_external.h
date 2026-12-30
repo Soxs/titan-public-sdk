@@ -1512,6 +1512,20 @@ public:
             : 0;
     }
 
+    int32_t randomDatBegin(const char* profileId, uint8_t isolated, uint64_t* token,
+                          char* error, uint32_t capacity) override {
+        return api_ && api_->randomDatBegin && api_->randomDatPoll && api_->randomDatCancel
+            ? api_->randomDatBegin(profileId, isolated, token, error, capacity)
+            : IBackend::randomDatBegin(profileId, isolated, token, error, capacity);
+    }
+    int32_t randomDatPoll(uint64_t token, char* error, uint32_t capacity) override {
+        return api_ && api_->randomDatPoll ? api_->randomDatPoll(token, error, capacity)
+            : IBackend::randomDatPoll(token, error, capacity);
+    }
+    void randomDatCancel(uint64_t token) override {
+        if (api_ && api_->randomDatCancel) api_->randomDatCancel(token);
+    }
+
 private:
     static constexpr uint32_t kInventoryPackedId = (149u << 16) | 0u;
 

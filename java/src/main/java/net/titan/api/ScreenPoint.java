@@ -1,6 +1,6 @@
 package net.titan.api;
 
-public final class ScreenPoint {
+public final class ScreenPoint implements MousePreviewTarget {
     private int x;
     private int y;
 

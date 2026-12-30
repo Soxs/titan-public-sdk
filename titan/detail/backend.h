@@ -38,6 +38,19 @@ namespace detail {
 /// Signatures mirror `HostApi` exactly so both backends can be written by
 /// direct correspondence.
 struct IBackend {
+    virtual int32_t randomDatBegin(const char*, uint8_t isolated, uint64_t* token,
+                                  char* error, uint32_t errorCapacity) {
+        if (token) *token = 0;
+        if (error && errorCapacity) error[0] = 0;
+        return static_cast<int32_t>(isolated ? titan::random_dat::Status::Unavailable
+                                            : titan::random_dat::Status::Ready);
+    }
+    virtual int32_t randomDatPoll(uint64_t, char* error, uint32_t errorCapacity) {
+        if (error && errorCapacity) error[0] = 0;
+        return static_cast<int32_t>(titan::random_dat::Status::Unavailable);
+    }
+    virtual void randomDatCancel(uint64_t) {}
+
     virtual ~IBackend() = default;
 
     /// SDK 148 optional, game-thread-only snapshot queries.

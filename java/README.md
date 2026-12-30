@@ -9,6 +9,106 @@ To give Codex or Claude Code commands specific to your plugin, implement
 show how to publish progress, accept a start request and stop safely.
 Hot reload works without this callback.
 
+## Offer a pointer assist
+
+With Java SDK 0.2.38 and an updated client, an enabled plugin can suggest a
+destination for a single pointer move while the user is logged in.
+In the active game window the user opens **Pointer assist**, reviews the
+plugin and destination, then clicks **Move once** with their local mouse.
+The pointer stays inside the game. An assist never clicks the destination.
+The plugin cannot start or resume the move.
+
+Place this example inside a `net.titan.api.plugins.Plugin` and call
+`suggestWidget` once while the widget is visible. Use a client with the
+updated embedded Java runtime as well as the 0.2.38 compile dependency.
+
+```java
+private int assistTicket;
+
+void suggestWidget(net.titan.api.Widget widget) {
+    int ticket = Titan.client().offerMouseAssist(this, widget, "Locate this control");
+    if (ticket > 0) assistTicket = ticket;
+}
+
+void withdrawSuggestion() {
+    if (assistTicket > 0) Titan.client().cancelMouseAssist(this, assistTicket);
+    assistTicket = 0;
+}
+```
+
+Use the same [typed targets](#offer-a-mouse-preview) as previews. Live
+assists accept widget paths up to 12 child slots deep. A preview can display
+up to 32. Submit once per suggestion. The optional reason is a single line of up to 80 UTF-8
+bytes. The lifetime defaults to 30 seconds. To adjust how long the offer
+remains available, pass 1,000 to 120,000 milliseconds after the reason.
+
+Zero means the request was rejected or the host lacks this service. A
+positive ticket replaces that plugin instance's previous offer. A replacement
+requires its own user gesture. Keep the ticket and read
+`Titan.client().mouseAssistStatus(this, assistTicket)` for `OFFERED`,
+`MOVING`, `COMPLETED`, `INTERRUPTED`, `EXPIRED`, `CANCELED`, `DISMISSED` or
+`UNAVAILABLE`. An offer does not grant permission for passive movement.
+Preview tickets remain display-only.
+
+## Offer a mouse preview
+
+With Java SDK 0.2.37 and an updated client, an enabled plugin can offer a
+mouse preview for the user to open. The illustration captures the target at
+request time. It never moves a cursor, changes hover, clicks or follows the
+target. Offer it once, for example when the user asks to see a location.
+
+```java
+int ticket = Titan.client().previewMouse(this, new WorldPoint(3200, 3200, 0), "Meeting point");
+```
+
+Pass an `NPC`, `Player`, `TileObject`, `GroundItem`, backpack `InventoryItem`,
+visible `Widget`, `WorldPoint`, `ScreenPoint` or
+`MousePreviewTarget.rectangle(x, y, width, height)` directly. Screen coordinates
+use game canvas pixels. A widget retains its full dynamic child path. A backpack
+item highlights its slot in a four-column, seven-row inventory. Equipment and
+bank items are unsupported.
+
+A positive ticket belongs to this plugin instance. Zero means the request was
+rejected or the host lacks preview support. Check
+`Titan.client().mousePreviewStatus(this, ticket)` for `PENDING`, `OPENED`,
+`DISMISSED`, `EXPIRED`, `CANCELED` or `UNAVAILABLE`. A new request replaces
+the previous ticket, which becomes unavailable. Call
+`Titan.client().cancelMousePreview(this, ticket)` to withdraw a preview.
+
+The optional reason must fit one line of up to 80 UTF-8 bytes. Omit names and
+personal information. The default duration is 30 seconds. Pass 1,000 to
+120,000 milliseconds after the reason to choose another duration.
+
+## Other plugin capabilities
+
+With Java SDK 0.2.36 and an updated client, a plugin can request optional
+movement during a wait. Renew `Titan.client().requestPassiveMouse(this, "Fishing")`
+on each game tick while waiting and call `Titan.client().cancelPassiveMouse(this)`
+when the wait ends. A successful request confirms registration.
+
+With Java SDK 0.2.39 and a matching runtime, pass a [typed target](#offer-a-mouse-preview)
+before the reason. If the plugin can move but cannot aim, movement stays untargeted.
+An unsupported target service returns `false` and leaves the existing wait intact.
+
+Java SDK 0.2.40 adds `net.titan.api.PassiveMouseFrequency`. Choose `LOW`,
+`NORMAL` or `HIGH` for a wait. Pass it after the duration in milliseconds
+on every renewal. Use one form per wait.
+
+```java
+Titan.client().requestPassiveMouse(this, "Fishing", 1800, PassiveMouseFrequency.LOW);
+Titan.client().requestPassiveMouse(this, npc, "Waiting for combat", 1800, PassiveMouseFrequency.HIGH);
+```
+
+With **Moves** on, **Mouse Settings → Between actions** starts at **Auto**.
+Auto follows the plugin's preference and uses **Normal** when omitted.
+The user's **Off**, **Low**, **Normal** or **High** setting overrides the
+preference. An older native host uses its existing frequency and still
+requires target support for aimed requests.
+
+By default, all requesting plugins can move and aim. Titan saves both defaults
+and any per-plugin blocks. If you turn off targeting by default, individual
+targeting approvals last until you sign out.
+
 For [cloud problem reports](../docs/cloud_recordings_sdk.md) with Java SDK
 0.2.32 or later, import `net.titan.api.recordings.Recordings` and call
 `Recordings.forPlugin(this).configure(true, 60, true)` once in `onEnable`.

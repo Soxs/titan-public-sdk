@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public final class TileObject implements Locatable<TileObject> {
+public final class TileObject implements Locatable<TileObject>, MousePreviewTarget {
     private boolean liveHandle = true;
     private int worldViewId = WorldView.CURRENT;
     private long worldViewPtr;

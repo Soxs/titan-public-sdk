@@ -4,7 +4,7 @@ import net.titan.api.internal.InteractionBackend;
 import net.titan.api.internal.TitanRuntime;
 import net.titan.api.utils.Magic;
 
-public final class InventoryItem {
+public final class InventoryItem implements MousePreviewTarget {
     private boolean liveHandle = true;
     private boolean actionable = true;
 

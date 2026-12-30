@@ -3,7 +3,7 @@ package net.titan.api;
 import net.titan.api.internal.TitanRuntime;
 import net.titan.api.utils.Magic;
 
-public final class GroundItem implements Locatable<GroundItem> {
+public final class GroundItem implements Locatable<GroundItem>, MousePreviewTarget {
     private static final int ACCOUNT_TYPE_VARBIT = 1777;
 
     private boolean liveHandle = true;

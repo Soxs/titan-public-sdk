@@ -10,7 +10,13 @@ On the Titan website open your listing, choose **Recordings**, then **Set up rep
 | **Manual** | A brief sidebar notice, then a dot on **Reports**. | Only when the customer chooses **Send report**. |
 | **Auto** | A brief sidebar notice with **Turn off**, then a dot on **Reports**. | A problem signal can send a report. The customer can also send one. |
 
-Manual suits customer bug reports. Auto suits unattended failure analysis. For either default Titan waits for a visible notice, a 20-second grace period and a successful destination check. The customer can pick a mode directly to start sooner. The plugin keeps running throughout.
+Manual suits customer bug reports. Auto suits unattended failure analysis. On the first run, Titan shows a 20-second notice in the active tab. The plugin keeps running. Titan verifies the destination before recording.
+
+**Start & remember** ends the wait now and skips the notice on future runs of this plugin. Once Titan checks the destination, recording starts in the active tab even with the sidebar collapsed. The choice applies to this Titan account on this PC. A different destination, runtime, default mode or data selection requires a new notice. A plugin version update alone keeps the choice.
+
+Under **Reports → your plugin**, tick **Skip notice next time** to remember an active recording that matches the plugin default. Untick it to restore the notice without stopping this run. Only the customer can save this choice. Plugins should check `available()` before logging events because verification is asynchronous.
+
+**Break Handler** pauses recording when it logs out. When the same character returns in the same tab, an active recording that matched the plugin default can restart without bringing Titan to the front or saving a preference. Titan clears the old history and checks the destination again. A different character needs its own notice unless the customer has already saved a matching choice. Turning reporting off during a break prevents the restart. Check `available()` again after login, even if the plugin stayed enabled.
 
 The dot indicates active recording. Hover over **Reports** to see the Manual and Auto counts. When the sidebar is closed the dot moves to the Plugins icon. To stop recording, choose **Reports → your plugin → Off**.
 

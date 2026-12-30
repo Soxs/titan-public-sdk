@@ -5,7 +5,7 @@ import net.titan.api.internal.LineOfSight;
 import java.util.Objects;
 import java.util.Optional;
 
-public final class WorldPoint {
+public final class WorldPoint implements MousePreviewTarget {
     private int x;
     private int y;
     private int z;

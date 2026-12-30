@@ -16,6 +16,45 @@ in `PUBLIC_API.md`.
 
 ---
 
+## v206 -- Account Profiles storage selection
+
+- `+` Optional native Account Profiles storage selection through `HostRandomDatV1`.
+  The internal begin/poll/cancel contract gates profile activation on persistent
+  account data selection. Existing payload layouts and minimum SDK 154 are unchanged.
+
+## v205 -- Passive mouse frequency
+
+- `+` Per-wait passive mouse frequency through the optional `titan.passive-mouse.frequency.v1` service.
+  Auto follows the latest request. Existing requests use Normal, and the
+  user's fixed frequency or Off always wins. Native ABI v1 payloads and
+  minimum SDK 154 are unchanged.
+
+## v204 -- Targeted passive movement
+
+- `+` Typed passive mouse requests through the optional `titan.passive-mouse.target.v1` service.
+  Targeting needs separate approval for the current controller sign-in.
+  Native ABI v1 payloads and minimum SDK 154 are unchanged.
+
+## v203 -- Pointer assist
+
+- `+` Added [pointer assist](PUBLIC_API.md#pointer-assist) to C++, Java and JS/TS.
+  Plugins can offer a typed destination, read its status or cancel it.
+  Only the user can start the single move in the game window. The optional
+  service preserves native ABI v1 payloads and minimum SDK 154.
+
+## v202 -- Typed target previews
+
+- Added [target previews](PUBLIC_API.md#target-previews) in C++, Java and
+  JavaScript/TypeScript. Submit a snapshot, check its status or cancel it.
+  The optional display service leaves input permissions, existing native
+  payloads and the minimum supported SDK version 154 unchanged.
+
+## v201 -- Passive mouse requests
+
+- Added optional [passive mouse requests](PUBLIC_API.md#passive-mouse-requests)
+  in C++, Java and JS/TS. The host ties each request to the active plugin
+  instance. User permission and movement remain under client control.
+
 ## v200 -- Widget, camera, scene, player menu, NPC and item reads
 
 - Added ten optional GameData reads across C++, Java and JavaScript. See

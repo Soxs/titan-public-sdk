@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.OptionalInt;
 
-public final class Widget {
+public final class Widget implements MousePreviewTarget {
     private boolean liveHandle = true;
     private int screenX;
     private int screenY;

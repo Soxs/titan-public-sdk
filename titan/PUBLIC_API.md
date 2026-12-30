@@ -1,4 +1,16 @@
-# Titan Plugin SDK -- public symbol inventory (v200)
+# Titan Plugin SDK -- public symbol inventory (v206)
+
+## Account Profiles storage selection
+
+SDK 206 adds the optional native `HostRandomDatV1` table (`0x1010`) for Account
+Profiles' internal activation path. `begin` chooses a saved profile's isolated
+storage or normal storage, `poll` reports readiness, and `cancel` cancels queued
+selection without undoing an active binding. This is an internal native plugin
+contract, with no public scripting facade. Account Profiles remains the control
+surface. Missing capabilities allow normal profiles and reject isolated ones.
+See [the behavior and failure contract](../../docs/account_profiles_random_dat.md).
+
+## World entity observations
 
 `Client.lookupWorldEntity(index, expectedParent, expectedEntity)` reads one
 top-level world-entity slot on the game thread in C++, Java and JavaScript.
@@ -1590,6 +1602,9 @@ headers below; publishing native contracts does not expose private client IPC.
 | `<titan/actor.h>` | `Player`, `Npc`, `TileObject`, `GroundItem`, `Item`, `Projectile`, `GraphicsObject`, `Actor`; it transitively includes `<titan/world_point.h>` for source compatibility. |
 | `<titan/plugins.h>` | `titan::plugins()` plugin-manager handle plus the legacy ambient and SDK 97 instance-owned cross-plugin service registration overloads |
 | `<titan/break_handler.h>` | `titan::BreakHandler`, `BreakCommand`, `BreakPhase`, and `BreakMode`: instance-based coordinated-break participation (SDK 97) |
+| `<titan/passive_mouse.h>` | [Passive mouse requests](#passive-mouse-requests) during a running plugin's wait. Optional host services `titan.passive-mouse.v1` (`request`, `cancel`) and `titan.passive-mouse.target.v1` (request with a typed destination). |
+| `<titan/mouse_preview.h>` | [Target previews](#target-previews) for the controller. Optional display service with `submit`, `status` and `cancel`. |
+| `<titan/mouse_assist.h>` | [Pointer assist](#pointer-assist) for one move started by the user. Optional service with `offer`, `status` and `cancel`. |
 | `<titan/cross_tab.h>` | Cross-Tab Store: `titan::crossTab(plugin)` returning `titan::CrossTab` with `put`, `erase`, `putIf`, `eraseIf`, `get`, `getSecret` and `info`; `titan::CrossTabOptions`, `titan::CrossTabInfo`, `titan::CrossTabValue` and the zeroing `titan::SecureBuffer`. `titan::CrossTabChange` is in `<titan/plugin.h>`. See [Cross-Tab Store](#cross-tab-store-sdk-v141) (SDK 141). |
 | `<titan/preview_pills.h>` | Preview pills: `titan::previewPills(plugin)` returning `titan::PreviewPills` with `set`, `clear` and `clearAll`, and the `titan::PreviewPill` value (`text`, `tone`, `countdown`). See [Preview pills](#preview-pills-sdk-v142) (SDK 142). |
 | `<titan/account_profiles.h>` | Versioned POD `titan.account_profiles.v1` service contract for sanitized Profiles status/snapshots, unlock-existing, and pollable account activation (SDK 97) |
@@ -2136,6 +2151,205 @@ Header-only inline helpers in `<titan/utils/mouse.h>`.
 
 Java mirrors live at `net.titan.api.utils.Mouse.resolveActionClickPoint(...)`.
 JS/TS mirrors live at `titan.utils.mouse.resolveActionClickPoint(action)`.
+
+### Target previews
+
+Offer a frozen, interactive diagram in **Mouse Settings → Target previews**.
+The user picks the snapshot under **From plugins**, then can drag the start
+marker and replay a procedural path. This service has no effect on movement
+permissions, mouse history, the desktop pointer, game hover or actions.
+It works with passive movement turned off.
+
+| SDK | Offer a preview | Check status | Withdraw |
+| --- | --- | --- | --- |
+| Native 202 | `titan::MousePreview::submit(*this, target, "Inspect target")` | `titan::MousePreview::status(*this, ticket)` | `titan::MousePreview::cancel(*this, ticket)` |
+| Java 0.2.37 | `Titan.client().previewMouse(this, target, "Inspect target")` | `Titan.client().mousePreviewStatus(this, ticket)` | `Titan.client().cancelMousePreview(this, ticket)` |
+| JS / TS | `titan.mousePreview.submit(this, target, "Inspect target")` | `titan.mousePreview.status(this, ticket)` | `titan.mousePreview.cancel(this, ticket)` |
+
+Use the registered plugin instance. Submit once in response to a user choice.
+Each successful call replaces that instance's previous preview and returns
+a fresh positive integer ticket. Zero indicates rejection or an unavailable
+host. Check for `titan.mousePreview` when supporting older JavaScript clients.
+The [JavaScript example](../js/examples/mouse-preview-example.js) includes
+offer, inspect and withdraw controls.
+
+| Target | Snapshot in the controller |
+| --- | --- |
+| NPC, player or generic actor | World tile, plane and view, with an index instead of a player name |
+| Tile object or ground item | Tile diagram with the object footprint or stack location. JS/TS accepts both `TileObject` and `SceneTileObject` |
+| Inventory item | Backpack slot and item ID. SDK slots 0–27 appear as positions 1–28 |
+| Visible widget | Visible bounds and the retained root and dynamic child path, up to 32 slots. C++ also accepts `WidgetSnapshot` |
+| World point | World tile and plane |
+| Screen point or rectangle | Game canvas pixels from the top left. Use `titan::MousePreview::Rect{x, y, w, h}`, `MousePreviewTarget.rectangle(x, y, w, h)` or `{x, y, width, height}` |
+
+The diagram represents the supplied values at submission time. Moving actors
+and widget changes do not update an existing snapshot. The optional reason is
+one line of up to 80 UTF-8 bytes. Keep personal data out of this text. Pass an
+optional duration after the reason, from 1,000 to 120,000 ms (default 30,000).
+Up to 16 plugins can have a preview waiting in each tab.
+
+**Pending** means the host accepted the offer. **Opened** records that the user
+selected it. **Dismissed**, **Expired** and **Canceled** end the offer. Terminal
+statuses are short-lived. **Unavailable** also covers replaced tickets, a
+different owner, a disconnected tab, unloads and game-state transitions.
+JS returns lowercase strings. Java and C++ return enums. UI acknowledgments
+are asynchronous. The separate `titan.mouse-preview.v1` service has no API
+for dispatching a path or triggering game input.
+
+### Pointer assist
+
+Use this when a user asks where to find something on the game canvas. An
+enabled plugin can offer one destination while the user is logged in.
+**Only the user can start a move.** The pointer stays within the foreground
+game window and never clicks the destination.
+
+1. Offer the destination once. Include a short reason such as `"Find the map button"`.
+2. In the active game window, the user opens **Pointer assist**, chooses the
+   offer and checks the plugin, reason and highlighted destination.
+3. The user clicks **Move once** with their local mouse. Windows must identify
+   the input as a hardware mouse event. If the client cannot confirm the
+   gesture or the target location, the pointer stays put.
+
+| SDK | Offer a destination | Check status | Withdraw |
+| --- | --- | --- | --- |
+| C++ 203 | `titan::MouseAssist::offer(*this, target, "Find the map button")` | `titan::MouseAssist::status(*this, ticket)` | `titan::MouseAssist::cancel(*this, ticket)` |
+| Java 0.2.38 | `Titan.client().offerMouseAssist(this, target, "Find the map button")` | `Titan.client().mouseAssistStatus(this, ticket)` | `Titan.client().cancelMouseAssist(this, ticket)` |
+| JS / TS | `titan.mouseAssist.offer(this, target, "Find the map button")` | `titan.mouseAssist.status(this, ticket)` | `titan.mouseAssist.cancel(this, ticket)` |
+
+Use the [same typed destinations as previews](#target-previews), including
+actors, tile objects, ground items, backpack items and visible widgets.
+Use a current actor handle with its index. For a backpack slot in JS/TS, pass
+the original `Item` from `titan.queries.inventory()` or `titan.utils.inventory`.
+Copying the item's fields loses the identity of its container.
+The client checks the destination against the current game view. A live
+widget address can contain up to 12 dynamic child slots. A preview diagram
+can display up to 32. For a canvas rectangle use `titan::MouseAssist::Rect`,
+`MousePreviewTarget.rectangle(x, y, width, height)` or `{x, y, width, height}`.
+TypeScript exposes `titan.MouseAssistTarget` and `titan.MouseAssistRect`.
+
+Pass the registered plugin instance. The optional reason must fit on one line
+in 80 UTF-8 bytes. The final argument sets the offer lifetime in milliseconds
+(1,000–120,000, default 30,000). A positive ticket replaces that instance's
+previous offer and requires a new user gesture. Each game tab can show up
+to 16 offers. Offer once per suggestion. Repeating it every tick would close
+the user's review and invalidate the previous ticket. Zero means the host rejected
+the offer or lacks this service. The C++ facade returns zero, `Unavailable` or
+`false` if the host service is missing. Java requires API 0.2.38 or later.
+Check for `titan.mouseAssist` before use on older JS hosts.
+
+**Offered** means the user can review the suggestion. **Moving** begins with
+the user's gesture. **Completed** means the pointer arrived. Physical input,
+an instant action, an open menu, a moving target or loss of focus can leave
+the move **Interrupted**. Other outcomes are **Expired**, **Canceled** by
+the plugin or **Dismissed** by the user. **Unavailable** includes unknown,
+replaced and other plugins' tickets. Java and C++ return enums. JS returns
+lowercase strings. An interrupted move never resumes automatically.
+The client checks the visible location again while moving. A projected point
+does not guarantee a particular hover result. The client cannot distinguish
+identical replacements in the same slot. Read the ticket while the plugin is
+active, as the host can discard past results to make room for new offers.
+
+The optional `titan.mouse-assist.v1` service has no activation method.
+Previews remain display-only, and passive movement permissions grant no
+access to pointer assist. The [JavaScript example](../js/examples/mouse-assist-example.js)
+offers a small rectangle only when the user presses **Offer sample rectangle**.
+
+### Passive mouse requests
+
+When a running activity enters a known wait, renew a request once per game tick
+until it ends. Cancel immediately when the activity resumes, pauses or stops.
+An enabled plugin with no running activity should leave the mouse alone.
+The [JavaScript example](../js/examples/passive-mouse-example.js) demonstrates an
+explicit start, renewal, early cancellation and cleanup.
+
+| SDK | Request or renew | Cancel |
+| --- | --- | --- |
+| C++ with `<titan/passive_mouse.h>` | `titan::PassiveMouse::request(*this, "Fishing")` | `titan::PassiveMouse::cancel(*this)` |
+| Java | `Titan.client().requestPassiveMouse(this, "Fishing")` | `Titan.client().cancelPassiveMouse(this)` |
+| JavaScript / TypeScript | `titan.passiveMouse.request(this, "Fishing")` | `titan.passiveMouse.cancel(this)` |
+
+Native SDK 204 and Java SDK 0.2.39 add an optional typed destination before
+the reason. Use an updated client and matching runtime for targeted requests.
+
+| SDK | Aimed request |
+| --- | --- |
+| C++ with `<titan/passive_mouse.h>` | `titan::PassiveMouse::request(*this, bankBooth, "Waiting at the bank")` |
+| Java | `Titan.client().requestPassiveMouse(this, bankBooth, "Waiting at the bank")` |
+| JavaScript / TypeScript | `titan.passiveMouse.request(this, bankBooth, "Waiting at the bank")` |
+
+The target accepts the same nine value snapshots as
+[target previews](#target-previews) and pointer assist, with live widget paths
+up to 12 child slots. Pass a current destination on each renewal. The host
+checks the snapshot before each movement opportunity and skips the attempt
+if the destination is unavailable. Arrival is never guaranteed. A renewal
+without a target clears the destination. An invalid renewal leaves the old
+request intact, so cancel it if the previous destination is no longer valid.
+
+**Mouse Settings → Between actions** defaults to **Auto**. The plugin can
+select Low, Normal or High on each request and change it on the next renewal.
+An omitted preference uses Normal. Frequency changes preserve the queue
+position and elapsed eligible time. A user's fixed level or Off takes priority.
+To stop requesting movement, cancel the wait.
+
+Native SDK 205, Java SDK 0.2.40 and JavaScript support per-request frequency
+with or without a target. Here are examples for a short wait.
+
+| SDK | Request with a frequency |
+| --- | --- |
+| C++ | `titan::PassiveMouse::request(*this, titan::PassiveMouse::Frequency::High, "Cooldown")` |
+| Java | `Titan.client().requestPassiveMouse(this, "Cooldown", 1800, PassiveMouseFrequency.HIGH)` |
+| JavaScript / TypeScript | `titan.passiveMouse.request(this, "Cooldown", 1800, "high")` |
+
+For a targeted wait, insert the typed target immediately after the plugin
+argument. The optional native service `titan.passive-mouse.frequency.v1`
+leaves existing services and payloads unchanged. On older native hosts the
+C++ and Java adapters can use the corresponding legacy request with the
+host's existing frequency. A rejected request is final.
+
+**Allow plugins by default** and **Allow targeting by default** both start
+checked. With **Moves** on and frequency set to Auto or a fixed level, Titan can
+act on untargeted and targeted requests from current and future plugins
+without separate approval.
+Users can turn off either default to approve plugins individually.
+
+Titan saves both switches, existing individual movement approvals and blocks
+for movement and targeting across windows and sign-ins. Blocks override the
+defaults. Blocking movement also blocks targeting. Restoring movement alone
+leaves targeting blocked. With targeting off by default, individual targeting
+approval lasts only for the current sign-in. An aimed request with movement
+permission alone can still produce untargeted movement. Pointer assist always
+requires a separate user click for each move.
+
+The optional native service `titan.passive-mouse.target.v1` adds the
+request-with-target entry point without changing `titan.passive-mouse.v1`
+or any native payload layout. An aimed request needs host support for
+targets. It never retries a failed request as untargeted.
+
+Pass the registered plugin instance. The reason appears in the controller, so use a short
+description without personal or account data. It must fit on one line in 80
+UTF-8 bytes. Duration is an integer from 1 to 10,000 ms and defaults to 1,800.
+A renewal replaces the reason and expiry while preserving queue position.
+`true` acknowledges registration only. The oldest eligible request in each
+tab takes precedence. Users can pause individual tabs. Manual input and
+foreground actions take priority. The host reserves space for the next
+action while resting, so short waits can end with zero paths. Continue
+normal activity regardless of the return value or movement.
+
+The passive mouse indicator beside **Mouse Config** shows the selected
+request's path count for the current wait and explains skipped attempts.
+Renewals preserve that count. **Injected Paths** previews the latest path
+added to local game history. Passive requests never move the desktop
+pointer or click. The native Auto Fighter example renews during target
+searches and cooldowns, supplies an NPC, ground item or safespot tile
+during corresponding waits, and cancels before each foreground action.
+
+Each request belongs to one loaded plugin instance. Expiry, disable, unload
+and coordinated breaks remove it. After a break, renew only if still waiting.
+The optional native service `titan.passive-mouse.v1` uses `HostCoreV1::getHostService`
+and preserves the native payload layouts and SDK floor. Untargeted requests
+and cancellation are available in native SDK 201 and Java SDK 0.2.36. The C++ facade returns
+`false` if the service is missing. When targeting older JS or Java SDKs, check
+for the new API before use.
 
 ### `titan::utils::Equipment` (SDK 40+)
 
@@ -3020,7 +3234,7 @@ access to them is not required to use this SDK.
 | Varbit events + idle timer | `plugins/never_logout/` | `onGameTick`, `titan::state::idle()`, HUD overlay |
 | Login / account flow | `plugins/account_profiles/` | Load-lifetime `titan.account_profiles.v1` POD service, stable profile ids, sanitized proxy routing, Standard/Jagex activation, encrypted settings storage |
 | Coordinated breaks | `plugins/break_handler/` | Native Break Handler coordinator, Profiles service consumer, monotonic scheduler, cancellable worker, panel/config persistence |
-| Combat automation | `plugins/auto_fighter/` | `titan::queries::npcs().nameContains`, `nearestTo`, `interact`, instance-based Break Handler safe-pause/resume participation |
+| Combat automation | `plugins/auto_fighter/` | `titan::queries::npcs().nameContains`, `nearestTo`, `interact`, [passive mouse requests](#passive-mouse-requests) for combat, loot and safespot waits, Break Handler safe pause and resume |
 
 ---
 

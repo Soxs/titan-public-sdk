@@ -38,6 +38,12 @@
 /// v146 restored only the kMinSupportedSdkVersion floor described above.
 ///
 /// --- Changelog (most recent first) ---
+/// v206 -- + Optional native Account Profiles storage selection through HostRandomDatV1.
+/// v205 -- + Per-wait passive mouse frequency through the optional titan.passive-mouse.frequency.v1 service.
+/// v204 -- + Typed passive mouse requests through the optional titan.passive-mouse.target.v1 service.
+/// v203 -- User-started pointer assistance through the optional titan.mouse-assist.v1 service.
+/// v202 -- Typed target previews through the optional titan.mouse-preview.v1 display service.
+/// v201 -- Passive mouse requests through the optional titan.passive-mouse.v1 host service.
 /// v200 -- Optional GameData observations for widgets, interfaces, the camera, scenes, player menus, NPCs and items.
 /// v199 -- Starting and connection lost, variable change context, widget, menu and script event parity.
 /// v198 -- GE inventory sales and opt-in exact final buy limits. Optional HostActionsV1 tail.
@@ -2054,6 +2060,7 @@
 #include "item_sprite_abi.h"
 #include "ui_assets_abi.h"
 #include "cache_file_abi.h"
+#include "random_dat_isolation.h"
 #include "game_data_abi.h"
 #include "scene_snapshot_abi.h"
 #include "html_ui_abi.h"
@@ -2065,7 +2072,7 @@ namespace TitanPluginSdk {
 /// Current SDK version advertised by this header. Bumped whenever a new
 /// public symbol lands in `shared/titan/`. See the changelog at the top of
 /// this file.
-constexpr uint32_t kSdkVersion = 200;
+constexpr uint32_t kSdkVersion = 206;
 
 /// Cache-definition payload tag for Native ABI v1. SDK source releases do not
 /// change this value; the records carrying it change layout only together
@@ -5701,6 +5708,11 @@ struct HostApi {
     uint64_t (*geSubmitBuyAtLimit)(const GeBuyOptions* options, int32_t initialPriceSteps) = nullptr;
     uint64_t (*geSubmitSell)(int32_t itemId, int32_t quantity, int64_t minUnitPrice, int32_t maxAttempts,
                              int32_t waitMs, int32_t timeoutMs, uint8_t autoOpen) = nullptr;
+
+    // Optional HostRandomDatV1. Bind profile storage before staging credentials.
+    titan::random_dat::BeginFn randomDatBegin = nullptr;
+    titan::random_dat::PollFn randomDatPoll = nullptr;
+    titan::random_dat::CancelFn randomDatCancel = nullptr;
 };
 
 /// Consumer-local callback view, populated from the negotiated native tables.
